@@ -1,0 +1,7 @@
+build/
+node_modules/
+src-tauri/.cargo/config.toml
+src-tauri/gen/
+src-tauri/target/
+src-tauri/.cargo
+.vscode

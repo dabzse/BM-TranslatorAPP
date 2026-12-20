@@ -1,0 +1,28 @@
+[package]
+name = "TranslatorAPP"
+version = "0.0.1"
+description = "A lightweight cross-platform translation editor"
+authors = ["Mihaly Nyilas"]
+edition = "2024"
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "translator_app_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+pulldown-cmark = "0.13.4"
+pulldown-cmark-to-cmark = "23.0.0"
+regex = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }

@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TranslatorAPP — Translation Editor</title>
+    <meta name="description" content="Lightweight, cross-platform translation editor supporting PO, JSON, INI, Markdown, RST, AsciiDoc, RC, RESX and Properties files">
+    <meta name="author" content="Mihaly Nyilas, @dabzse">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/32x32.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/512x512.png">
+    <link rel="apple-touch-icon" href="icons/128x128.png">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/fonts.css">
+</head>
+<body>
+    <!-- App Shell -->
+    <div id="app">
+        <!-- Title Bar (custom draggable) -->
+        <header id="titlebar" aria-label="Titlebar">
+            <div class="titlebar-left">
+                <!-- TranslatorAPP Menu -->
+                <div class="menu-dropdown-container">
+                    <button type="button" class="menu-btn app-logo-btn" id="menu-btn-app" aria-haspopup="true" aria-expanded="false" title="TranslatorAPP Menu">
+                        <img src="icons/128x128.png" alt="TranslatorAPP" class="app-logo-img theme-logo--dark">
+                        <img src="icons/128x128-light.png" alt="TranslatorAPP" class="app-logo-img theme-logo--light">
+                        <span class="app-name">TranslatorAPP</span>
+                        <span class="menu-chevron">▾</span>
+                    </button>
+                    <div class="menu-dropdown hidden" id="dropdown-app-menu" role="menu">
+                        <button type="button" class="menu-item" id="menu-item-settings" role="menuitem">
+                            <span class="menu-icon">⚙️</span>
+                            <span data-i18n="menu.settings">Settings…</span>
+                            <kbd>Ctrl+,</kbd>
+                        </button>
+                        <button type="button" class="menu-item" id="menu-item-appearance" role="menuitem">
+                            <span class="menu-icon">🎨</span>
+                            <span data-i18n="menu.appearance">Appearance…</span>
+                        </button>
+                        <div class="menu-divider"></div>
+                        <button type="button" class="menu-item" id="menu-item-welcome" role="menuitem">
+                            <span class="menu-icon">🏠</span>
+                            <span data-i18n="menu.welcome">Welcome Screen</span>
+                        </button>
+                        <div class="menu-divider"></div>
+                        <button type="button" class="menu-item" id="menu-item-about" role="menuitem">
+                            <span class="menu-icon">ℹ️</span>
+                            <span data-i18n="menu.about">About TranslatorAPP…</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Menu -->
+                <div class="menu-dropdown-container">
+                    <button type="button" class="menu-btn" id="menu-btn-file" aria-haspopup="true" aria-expanded="false" title="File Menu">
+                        <span data-i18n="menu.file">File</span>
+                        <span class="menu-chevron">▾</span>
+                    </button>
+                    <div class="menu-dropdown hidden" id="dropdown-file-menu" role="menu">
+                        <button type="button" class="menu-item" id="menu-item-open" role="menuitem">
+                            <span class="menu-icon">📂</span>
+                            <span data-i18n="menu.open">Open…</span>
+                            <kbd>Ctrl+O</kbd>
+                        </button>
+                        <div class="menu-submenu-wrapper" id="menu-recent-wrapper">
+                            <button type="button" class="menu-item menu-item-has-submenu" id="menu-item-recent" role="menuitem">
+                                <span class="menu-icon">🕒</span>
+                                <span data-i18n="menu.recentFiles">Recent Files</span>
+                                <span class="menu-arrow">▸</span>
+                            </button>
+                            <div class="menu-submenu hidden" id="dropdown-recent-files" role="menu">
+                                <div class="menu-empty-hint" data-i18n="menu.noRecentFiles">No recent files</div>
+                            </div>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <button type="button" class="menu-item" id="menu-item-save" role="menuitem" disabled>
+                            <span class="menu-icon">💾</span>
+                            <span data-i18n="menu.save">Save</span>
+                            <kbd>Ctrl+S</kbd>
+                        </button>
+                        <button type="button" class="menu-item" id="menu-item-save-as" role="menuitem" disabled>
+                            <span class="menu-icon">💾</span>
+                            <span data-i18n="menu.saveAs">Save As…</span>
+                            <kbd>Ctrl+Shift+S</kbd>
+                        </button>
+                        <button type="button" class="menu-item" id="menu-item-compile-mo" role="menuitem" disabled>
+                            <span class="menu-icon">⚙️</span>
+                            <span data-i18n="menu.compileMo">Compile to .mo…</span>
+                        </button>
+                        <button type="button" class="menu-item" id="menu-item-update-pot" role="menuitem" disabled>
+                            <span class="menu-icon">🔄</span>
+                            <span data-i18n="menu.updateFromPot">Update from POT…</span>
+                        </button>
+                        <button type="button" class="menu-item" id="menu-item-replace" role="menuitem" disabled>
+                            <span class="menu-icon">🔍</span>
+                            <span data-i18n="menu.findReplace">Find &amp; Replace…</span>
+                            <kbd>Ctrl+H</kbd>
+                        </button>
+                        <div class="menu-divider"></div>
+                        <button type="button" class="menu-item" id="menu-item-sync-crowdin" role="menuitem">
+                            <span class="menu-icon">🌐</span>
+                            <span data-i18n="menu.syncCrowdin">Crowdin…</span>
+                        </button>
+                        <button type="button" class="menu-item" id="menu-item-sync-weblate" role="menuitem">
+                            <span class="menu-icon">🌍</span>
+                            <span data-i18n="menu.syncWeblate">Weblate…</span>
+                        </button>
+                        <div class="menu-divider"></div>
+                        <button type="button" class="menu-item" id="menu-item-close" role="menuitem" disabled>
+                            <span class="menu-icon">❌</span>
+                            <span data-i18n="menu.close">Close File</span>
+                            <kbd>Ctrl+W</kbd>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="titlebar-center" data-tauri-drag-region>
+                <span id="current-file-name" class="file-name" data-i18n="titlebar.noFile">No file open</span>
+                <span id="target-file-container" class="target-file-container hidden">
+                    <span class="target-arrow">➔</span>
+                    <span id="target-file-name" class="target-file-name"></span>
+                    <span id="target-status-badge" class="target-status-badge"></span>
+                    <button type="button" id="btn-rename-target" class="btn-rename-target" title="Célfájl átnevezése / Rename target file" data-i18n-title="target.renameTitle">✏️ <span data-i18n="target.rename">Átnevezés</span></button>
+                </span>
+                <span
+                    id="dirty-indicator"
+                    class="dirty-dot hidden"
+                    title="Unsaved changes"
+                    data-i18n-title="titlebar.unsavedChanges"
+                >●</span>
+            </div>
+            <div class="titlebar-right">
+                <span id="stats-badge" class="stats-badge hidden">
+                    <span id="stats-translated">0</span>
+                    /
+                    <span id="stats-total">0</span>
+                    <span id="stats-percent" class="stats-percent">(0%)</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Toolbar (compact, full width) -->
+        <nav id="toolbar" aria-label="Main Toolbar">
+            <div class="toolbar-group search-group">
+                <div class="search-wrapper">
+                    <svg
+                        class="search-icon"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                        id="search-input"
+                        type="text"
+                        placeholder="Search entries…"
+                        aria-label="Search entries"
+                        data-i18n-placeholder="toolbar.searchPlaceholder"
+                        data-i18n-aria="toolbar.searchAria"
+                    />
+                    <kbd class="search-kbd">Ctrl+F</kbd>
+                </div>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <div class="toolbar-group filter-group">
+                <button id="filter-all" class="filter-btn active" data-filter="all" data-i18n="toolbar.filterAll">
+                    All
+                </button>
+                <button
+                    id="filter-untranslated"
+                    class="filter-btn"
+                    data-filter="untranslated"
+                >
+                    <span class="filter-dot untranslated"></span>
+                    <span data-i18n="toolbar.filterUntranslated">Untranslated</span>
+                </button>
+                <button
+                    id="filter-translated"
+                    class="filter-btn"
+                    data-filter="translated"
+                >
+                    <span class="filter-dot translated"></span>
+                    <span data-i18n="toolbar.filterTranslated">Translated</span>
+                </button>
+                <button id="filter-fuzzy" class="filter-btn" data-filter="fuzzy">
+                    <span class="filter-dot fuzzy"></span>
+                    <span data-i18n="toolbar.filterFuzzy">Fuzzy</span>
+                </button>
+                <button
+                    id="filter-reviewed"
+                    class="filter-btn"
+                    data-filter="reviewed"
+                >
+                    <span class="filter-dot reviewed"></span>
+                    <span data-i18n="toolbar.filterReviewed">Reviewed</span>
+                </button>
+            </div>
+
+            <div class="toolbar-spacer"></div>
+
+            <!-- Knowledge / Translation Suggestions Toggle -->
+            <div class="toolbar-group">
+                <button
+                    id="btn-toggle-knowledge"
+                    class="tool-btn active"
+                    title="Toggle translation suggestions & memory panel (Ctrl+K)"
+                    data-i18n-title="toolbar.toggleKnowledgeTooltip"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                    </svg>
+                    <span data-i18n="toolbar.toggleKnowledge">Knowledge</span>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Layout Switcher -->
+            <div class="toolbar-group layout-group">
+                <button
+                    id="layout-sidebyside"
+                    class="layout-btn active"
+                    title="Side-by-side editor"
+                    data-layout="sidebyside"
+                    data-i18n-title="toolbar.layoutSideBySide"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <line x1="12" y1="3" x2="12" y2="21" />
+                    </svg>
+                </button>
+                <button
+                    id="layout-catalog"
+                    class="layout-btn"
+                    title="Catalog view"
+                    data-layout="catalog"
+                    data-i18n-title="toolbar.layoutCatalog"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <line x1="3" y1="14" x2="21" y2="14" />
+                        <line x1="3" y1="9" x2="21" y2="9" />
+                    </svg>
+                </button>
+                <button
+                    id="layout-tabs"
+                    class="layout-btn"
+                    title="Tab view"
+                    data-layout="tabs"
+                    data-i18n-title="toolbar.layoutTabs"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M3 8h18" />
+                        <path d="M9 3v5" />
+                        <path d="M15 3v5" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Welcome Screen (shown when no file is open) -->
+            <div id="welcome-screen" class="welcome-screen">
+                <div class="welcome-content">
+                    <div class="welcome-icon">
+                        <img src="icons/128x128.png" alt="TranslatorAPP" class="welcome-app-logo welcome-app-logo--dark" />
+                        <img src="icons/128x128-light.png" alt="TranslatorAPP" class="welcome-app-logo welcome-app-logo--light" />
+                    </div>
+                    <h1 data-i18n="welcome.title">Welcome to TranslatorAPP</h1>
+                    <p class="welcome-subtitle" data-i18n="welcome.subtitle">
+                        Lightweight, cross-platform translation editor
+                    </p>
+                    <div class="welcome-formats">
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>PO / Gettext</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="8 10 12 14 16 10"/></svg>JSON</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>INI Config</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Markdown</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>reStructuredText</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>AsciiDoc</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>Windows RC</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>.NET RESX</span>
+                        <span class="format-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Properties</span>
+                    </div>
+                    <button id="btn-welcome-open" class="welcome-btn">
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path
+                                d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+                            />
+                        </svg>
+                        <span data-i18n="welcome.openFile">Open Translation File</span>
+                    </button>
+                    <p class="welcome-hint" data-i18n="welcome.dropHint">or drop a file anywhere</p>
+                    <div id="welcome-recent-section" class="welcome-recent-section hidden">
+                        <div class="welcome-recent-title">
+                            <span class="recent-clock-icon">🕒</span>
+                            <span data-i18n="menu.recentFiles">Recent Files</span>
+                        </div>
+                        <div id="welcome-recent-list" class="welcome-recent-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Area (hidden until file is opened) -->
+            <div id="editor-area" class="editor-area hidden">
+                <!-- Side-by-Side Layout -->
+                <div id="layout-sidebyside-view" class="layout-view active">
+                    <div class="split-panel">
+                        <!-- Entry List (Left sidebar) -->
+                        <aside id="entry-list-sidebar" class="entry-list-sidebar" aria-label="Translation Entry List">
+                            <div class="entry-list-header">
+                                <span class="entry-count">
+                                    <span id="visible-count">0</span> entries
+                                </span>
+                            </div>
+                            <div
+                                id="entry-list"
+                                class="entry-list"
+                                aria-label="Translation entries"
+                                data-i18n-aria="editor.entryListAria"
+                            >
+                                <!-- Entries populated by JS -->
+                            </div>
+                        </aside>
+
+                        <!-- Resizer between sidebar and editors -->
+                        <div
+                            class="panel-resizer"
+                            id="resizer-sidebar"
+                            aria-orientation="vertical"
+                        ></div>
+
+                        <!-- Source / Target Split -->
+                        <div class="editor-panels">
+                            <div class="editor-panel source-panel">
+                                <div class="panel-header">
+                                    <span class="panel-label" data-i18n="editor.source">Source</span>
+                                    <span id="source-lang" class="lang-tag"></span>
+                                </div>
+                                <div id="source-editor" class="editor-content" readonly>
+                                    <pre id="source-text" class="editor-text"></pre>
+                                    <div id="plural-source-box" class="plural-source-box hidden">
+                                        <span class="plural-source-label">msgid_plural:</span>
+                                        <pre id="plural-source-text" class="editor-text"></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="panel-resizer-h"
+                                id="resizer-editors"
+                                aria-orientation="horizontal"
+                            ></div>
+
+                            <div class="editor-panel target-panel">
+                                <div class="panel-header">
+                                    <span class="panel-label" data-i18n="editor.translation">Translation</span>
+                                    <span id="target-lang" class="lang-tag"></span>
+                                    <div class="panel-actions">
+                                        <button
+                                            id="btn-copy-source"
+                                            class="mini-btn"
+                                            title="Copy source to target"
+                                            data-i18n-title="editor.copySource"
+                                        >
+                                            <svg
+                                                width="14"
+                                                height="14"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <rect
+                                                    x="9"
+                                                    y="9"
+                                                    width="13"
+                                                    height="13"
+                                                    rx="2"
+                                                    ry="2"
+                                                />
+                                                <path
+                                                    d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                                                />
+                                            </svg>
+                                        </button>
+                                        <button
+                                            id="btn-mark-reviewed"
+                                            class="mini-btn"
+                                            title="Mark as reviewed"
+                                            data-i18n-title="editor.markReviewed"
+                                        >
+                                            <svg
+                                                width="14"
+                                                height="14"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <polyline
+                                                    points="20 6 9 17 4 12"
+                                                />
+                                            </svg>
+                                        </button>
+                                        <button
+                                            id="btn-mark-fuzzy"
+                                            class="mini-btn"
+                                            title="Mark as fuzzy"
+                                            data-i18n-title="editor.markFuzzy"
+                                        >
+                                            <svg
+                                                width="14"
+                                                height="14"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <circle cx="12" cy="12" r="10" />
+                                                <path
+                                                    d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+                                                />
+                                                <line
+                                                    x1="12"
+                                                    y1="17"
+                                                    x2="12.01"
+                                                    y2="17"
+                                                />
+                                            </svg>
+                                        </button>
+                                        <span id="target-spellcheck-pill" class="spellcheck-pill clean" title="Helyesírás-ellenőrző állapota">✓ Helyesírás</span>
+                                    </div>
+                                </div>
+                                <div id="plural-tabs-bar" class="plural-tabs-bar hidden" role="tablist"></div>
+                                <textarea
+                                    id="target-editor"
+                                    class="editor-textarea"
+                                    placeholder="Enter translation…"
+                                    aria-label="Translation text"
+                                    data-i18n-placeholder="editor.enterTranslation"
+                                    data-i18n-aria="editor.translationAria"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Resizer between editors and knowledge sidebar -->
+                        <div
+                            class="panel-resizer"
+                            id="resizer-knowledge"
+                            aria-orientation="vertical"
+                        ></div>
+
+                        <!-- Poedit-Style Translation Knowledge & Suggestions Sidebar -->
+                        <aside id="knowledge-sidebar" class="knowledge-sidebar" aria-label="Translation Knowledge and Suggestions">
+                            <div class="knowledge-header">
+                                <div class="knowledge-title-group">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                                    </svg>
+                                    <span class="knowledge-heading" data-i18n="knowledge.title">Knowledge</span>
+                                    <span id="knowledge-count" class="knowledge-badge">0</span>
+                                </div>
+                                <button id="btn-close-knowledge" class="mini-btn" title="Hide suggestions">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            <div class="knowledge-body">
+                                <!-- QA / Placeholder & Format Validator Card -->
+                                <div id="qa-sidebar-card" class="spellcheck-sidebar-card">
+                                    <div class="spellcheck-sidebar-header">
+                                        <div class="spellcheck-sidebar-title">
+                                            <span>🛡️</span>
+                                            <span data-i18n="knowledge.qaHeading">Minőségellenőrzés (QA)</span>
+                                            <span id="qa-sidebar-count" class="spellcheck-count-badge">0</span>
+                                        </div>
+                                    </div>
+                                    <div id="qa-sidebar-body" class="spellcheck-sidebar-body">
+                                        <div class="spellcheck-ok-state">
+                                            <span class="spellcheck-ok-icon">✓</span>
+                                            <span data-i18n="knowledge.qaOk">Helyőrzők és formázás rendben</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Spell-checker Suggestions Card -->
+                                <div id="spellcheck-sidebar-card" class="spellcheck-sidebar-card">
+                                    <div class="spellcheck-sidebar-header">
+                                        <div class="spellcheck-sidebar-title">
+                                            <span>🔤</span>
+                                            <span data-i18n="knowledge.spellcheckHeading">Helyesírás</span>
+                                            <span id="spellcheck-sidebar-count" class="spellcheck-count-badge">0</span>
+                                        </div>
+                                        <span id="spellcheck-sidebar-engine" class="spellcheck-engine-tag">Hunspell</span>
+                                    </div>
+                                    <div id="spellcheck-sidebar-body" class="spellcheck-sidebar-body">
+                                        <div class="spellcheck-ok-state">
+                                            <span class="spellcheck-ok-icon">✓</span>
+                                            <span data-i18n="knowledge.spellcheckOk">Nincs helyesírási hiba a szövegben</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="suggestions-list" class="suggestions-list">
+                                    <div class="no-suggestions-state">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <line x1="12" y1="16" x2="12" y2="12"/>
+                                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                                        </svg>
+                                        <p class="no-suggestions-msg" data-i18n="knowledge.noSuggestions">No suggestions available for this entry.</p>
+                                        <p class="no-suggestions-sub" data-i18n="knowledge.noSuggestionsHint">Suggestions appear from identical phrases and dictionary memory.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- Catalog Layout -->
+                <div id="layout-catalog-view" class="layout-view">
+                    <div class="catalog-container">
+                        <div class="catalog-header-row">
+                            <span class="catalog-col-status" data-i18n="catalog.status">Status</span>
+                            <span class="catalog-col-key" data-i18n="catalog.key">Key</span>
+                            <span class="catalog-col-source" data-i18n="catalog.source">Source</span>
+                            <span class="catalog-col-target" data-i18n="catalog.translation">Translation</span>
+                        </div>
+                        <div
+                            id="catalog-list"
+                            class="catalog-list"
+                            role="grid"
+                            aria-label="Translation catalog"
+                            data-i18n-aria="catalog.ariaLabel"
+                        >
+                            <!-- Catalog rows populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Layout -->
+                <div id="layout-tabs-view" class="layout-view">
+                    <div class="tabs-container">
+                        <div id="file-tabs" class="file-tabs" role="tablist">
+                            <!-- Tab buttons populated by JS -->
+                        </div>
+                        <div class="tab-content">
+                            <div class="tab-split">
+                                <div class="tab-source-panel">
+                                    <div class="panel-header">
+                                        <span class="panel-label" data-i18n="editor.source">Source</span>
+                                    </div>
+                                    <div
+                                        id="tab-source-content"
+                                        class="editor-content"
+                                    >
+                                        <pre
+                                            id="tab-source-text"
+                                            class="editor-text"
+                                        ></pre>
+                                    </div>
+                                </div>
+                                <div class="tab-target-panel">
+                                    <div class="panel-header">
+                                        <span class="panel-label" data-i18n="editor.translation">Translation</span>
+                                    </div>
+                                    <textarea
+                                        id="tab-target-editor"
+                                        class="editor-textarea"
+                                        placeholder="Enter translation…"
+                                        aria-label="Tab translation text"
+                                        data-i18n-placeholder="editor.enterTranslation"
+                                        data-i18n-aria="editor.tabTranslationAria"
+                                    ></textarea>
+                                </div>
+                            </div>
+                            <div class="tab-entry-nav">
+                                <button
+                                    id="tab-prev-entry"
+                                    class="nav-btn"
+                                    title="Previous entry"
+                                    data-i18n-title="editor.prevEntry"
+                                >
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <polyline points="15 18 9 12 15 6" />
+                                    </svg>
+                                </button>
+                                <span id="tab-entry-counter" class="entry-counter">
+                                    0 / 0
+                                </span>
+                                <button
+                                    id="tab-next-entry"
+                                    class="nav-btn"
+                                    title="Next entry"
+                                    data-i18n-title="editor.nextEntry"
+                                >
+                                    <svg
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <polyline points="9 18 15 12 9 6" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Status Bar -->
+        <footer id="statusbar" aria-label="Status Bar">
+            <div class="statusbar-left">
+                <span id="status-format" class="status-item">
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path
+                            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                        />
+                        <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    <span id="status-format-text">—</span>
+                </span>
+            </div>
+            <div class="statusbar-center">
+                <div id="progress-bar" class="progress-bar hidden">
+                    <div
+                        id="progress-fill"
+                        class="progress-fill"
+                        style="width: 0%"
+                    ></div>
+                </div>
+            </div>
+            <div class="statusbar-right">
+                <span id="status-encoding" class="status-item">UTF-8</span>
+                <span id="status-entry-info" class="status-item"></span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Appearance Settings Modal -->
+    <dialog id="appearance-modal" class="modal-overlay hidden" aria-labelledby="appearance-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <h2 id="appearance-title" data-i18n="appearance.title">Window Appearance</h2>
+                </div>
+                <button id="btn-close-appearance" class="modal-close-btn" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="appearance-section">
+                    <div class="section-label" data-i18n="appearance.theme">Color Theme</div>
+                    <div class="theme-options">
+                        <button class="theme-option active" data-theme-val="dark">
+                            <span class="theme-swatch dark-swatch"></span>
+                            <span data-i18n="appearance.themeDark">Dark Indigo</span>
+                        </button>
+                        <button class="theme-option" data-theme-val="light">
+                            <span class="theme-swatch light-swatch"></span>
+                            <span data-i18n="appearance.themeLight">Crisp Light</span>
+                        </button>
+                        <button class="theme-option" data-theme-val="midnight">
+                            <span class="theme-swatch midnight-swatch"></span>
+                            <span data-i18n="appearance.themeMidnight">Midnight OLED</span>
+                        </button>
+                        <button class="theme-option" data-theme-val="sepia">
+                            <span class="theme-swatch sepia-swatch"></span>
+                            <span data-i18n="appearance.themeSepia">Warm Sepia</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="appearance-section">
+                    <div class="section-label" data-i18n="appearance.fontSize">Editor Font Size</div>
+                    <div class="fontsize-options">
+                        <button class="fontsize-btn" data-size-val="12" data-i18n="appearance.sizeSm">Compact (12px)</button>
+                        <button class="fontsize-btn active" data-size-val="14" data-i18n="appearance.sizeMd">Standard (14px)</button>
+                        <button class="fontsize-btn" data-size-val="16" data-i18n="appearance.sizeLg">Large (16px)</button>
+                        <button class="fontsize-btn" data-size-val="18" data-i18n="appearance.sizeXl">Extra Large (18px)</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-appearance-done" class="btn-primary" data-i18n="appearance.close">Done</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Settings Modal -->
+    <dialog id="settings-modal" class="modal-overlay hidden" aria-labelledby="settings-title">
+        <div class="modal-card settings-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <h2 id="settings-title" data-i18n="settings.title">Settings</h2>
+                </div>
+                <button id="btn-close-settings" class="modal-close-btn" aria-label="Close">×</button>
+            </div>
+            <div class="settings-layout">
+                <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+                    <button type="button" class="settings-tab-btn active" data-tab="general" role="tab" aria-selected="true" data-i18n="settings.general">General</button>
+                    <button type="button" class="settings-tab-btn" data-tab="spellcheck" role="tab" aria-selected="false" data-i18n="settings.spellcheck">Spell-checker</button>
+                    <button type="button" class="settings-tab-btn" data-tab="profile" role="tab" aria-selected="false" data-i18n="settings.profile">Translator Profile</button>
+                    <button type="button" class="settings-tab-btn" data-tab="ai" role="tab" aria-selected="false" data-i18n="settings.ai">AI Provider</button>
+                    <button type="button" class="settings-tab-btn" data-tab="offline" role="tab" aria-selected="false" data-i18n="settings.offlineModels">Offline Model</button>
+                    <button type="button" class="settings-tab-btn" data-tab="crowdin" role="tab" aria-selected="false" data-i18n="settings.crowdin">Crowdin</button>
+                    <button type="button" class="settings-tab-btn" data-tab="weblate" role="tab" aria-selected="false" data-i18n="settings.weblate">Weblate</button>
+                    <button type="button" class="settings-tab-btn" data-tab="appearance" role="tab" aria-selected="false" data-i18n="settings.appearance">Appearance</button>
+                </div>
+                <div class="settings-tab-content">
+                    <!-- General Tab -->
+                    <div class="settings-tab-pane active" id="tab-pane-general" role="tabpanel">
+                        <div class="form-group">
+                            <label for="setting-lang" class="form-label" data-i18n="settings.language">Interface Language</label>
+                            <p class="form-help" data-i18n="settings.languageHelp">Select the display language for the application</p>
+                            <select id="setting-lang" class="form-select">
+                                <option value="hu">Magyar</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-default-source-lang" class="form-label" data-i18n="settings.defaultSourceLang">Default Source Language</label>
+                            <p class="form-help" data-i18n="settings.defaultSourceLangHelp">The language of source documents (e.g. en, es, de)</p>
+                            <select id="setting-default-source-lang" class="form-select">
+                                <option value="en">English (en)</option>
+                                <option value="hu">Magyar (hu)</option>
+                                <option value="de">Deutsch (de)</option>
+                                <option value="es">Español (es)</option>
+                                <option value="pt">Português (pt)</option>
+                                <option value="fr">Français (fr)</option>
+                                <option value="it">Italiano (it)</option>
+                                <option value="ru">Русский (ru)</option>
+                                <option value="zh">中文 (zh)</option>
+                                <option value="ja">日本語 (ja)</option>
+                                <option value="pl">Polski (pl)</option>
+                                <option value="cs">Čeština (cs)</option>
+                                <option value="sk">Slovenčina (sk)</option>
+                                <option value="ro">Română (ro)</option>
+                                <option value="uk">Українська (uk)</option>
+                                <option value="tr">Türkçe (tr)</option>
+                                <option value="nl">Nederlands (nl)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-default-target-lang" class="form-label" data-i18n="settings.defaultTargetLang">Default Target Language</label>
+                            <p class="form-help" data-i18n="settings.defaultTargetLangHelp">The language of target translation files (e.g. hu, pt, de)</p>
+                            <select id="setting-default-target-lang" class="form-select">
+                                <option value="hu">Magyar (hu)</option>
+                                <option value="en">English (en)</option>
+                                <option value="de">Deutsch (de)</option>
+                                <option value="es">Español (es)</option>
+                                <option value="pt">Português (pt)</option>
+                                <option value="fr">Français (fr)</option>
+                                <option value="it">Italiano (it)</option>
+                                <option value="ru">Русский (ru)</option>
+                                <option value="zh">中文 (zh)</option>
+                                <option value="ja">日本語 (ja)</option>
+                                <option value="pl">Polski (pl)</option>
+                                <option value="cs">Čeština (cs)</option>
+                                <option value="sk">Slovenčina (sk)</option>
+                                <option value="ro">Română (ro)</option>
+                                <option value="uk">Українська (uk)</option>
+                                <option value="tr">Türkçe (tr)</option>
+                                <option value="nl">Nederlands (nl)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-checkbox-label">
+                                <input type="checkbox" id="setting-compile-mo" class="form-checkbox" checked />
+                                <span data-i18n="settings.compileMoOnSave">Automatically compile .mo binary file when saving .po (Poedit-style)</span>
+                            </label>
+                            <p class="form-help" data-i18n="settings.compileMoOnSaveHelp">Creates binary .mo Gettext catalog automatically next to .po upon save</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-recent-max" class="form-label" data-i18n="settings.recentFilesMax">Recent Files History Count</label>
+                            <p class="form-help" data-i18n="settings.recentFilesMaxHelp">Number of recent files to store (0 = disabled, max = 32, default = 10)</p>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="number" id="setting-recent-max" class="form-input" min="0" max="32" value="10" style="max-width: 120px;" />
+                                <button type="button" id="btn-clear-recent-settings" class="btn-secondary" style="font-size: 12px; padding: 6px 12px;" data-i18n="menu.clearHistory">Clear History</button>
+                            </div>
+                            <div id="settings-recent-list" class="settings-recent-list"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-app-mode" class="form-label" data-i18n="settings.appMode">Storage &amp; Integration Mode</label>
+                            <select id="setting-app-mode" class="form-select">
+                                <option value="portable" data-i18n="settings.appModePortable">Portable (settings.json next to app, no system files)</option>
+                                <option value="standard" data-i18n="settings.appModeStandard">Standard / Installed (system config folder + desktop icon)</option>
+                            </select>
+                        </div>
+                        <p class="settings-info-box" data-i18n="settings.portableNotice">📁 Settings are stored in the application folder (settings.json, portable by default).</p>
+                        <p class="settings-info-box" data-i18n="settings.templateNotice">When opening monolingual templates (e.g. en.json, .pot), the source file is protected from being overwritten, and saves will go to your selected target language file (e.g. hu.json, hu.po).</p>
+                        <div class="form-group">
+                            <div class="form-label" data-i18n="settings.windowBounds">Window Geometry (Position & Size)</div>
+                            <p class="form-help" data-i18n="settings.windowBoundsHelp">Exact coordinates (x0, y0, x1, y1) saved to configuration file</p>
+                            <div class="bounds-grid">
+                                <div class="bound-field"><label for="bound-x0">x0 (Left)</label><input type="number" id="bound-x0" /></div>
+                                <div class="bound-field"><label for="bound-y0">y0 (Top)</label><input type="number" id="bound-y0" /></div>
+                                <div class="bound-field"><label for="bound-x1">x1 (Right)</label><input type="number" id="bound-x1" /></div>
+                                <div class="bound-field"><label for="bound-y1">y1 (Bottom)</label><input type="number" id="bound-y1" /></div>
+                            </div>
+                            <button type="button" id="btn-capture-bounds" class="btn-secondary" style="margin-top: 10px;" data-i18n="settings.captureBounds">Capture Current Window</button>
+                        </div>
+                    </div>
+
+                    <!-- Translator Profile Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-profile" role="tabpanel">
+                        <div class="form-group">
+                            <label for="setting-translator-name" class="form-label" data-i18n="settings.translatorName">Translator Name</label>
+                            <input type="text" id="setting-translator-name" class="form-input" placeholder="e.g. John Doe" data-i18n-placeholder="settings.translatorNamePlaceholder" />
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-translator-email" class="form-label" data-i18n="settings.translatorEmail">Email Address</label>
+                            <input type="email" id="setting-translator-email" class="form-input" placeholder="e.g. translator@example.com" data-i18n-placeholder="settings.translatorEmailPlaceholder" />
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-translator-org" class="form-label" data-i18n="settings.organization">Team / Organization</label>
+                            <input type="text" id="setting-translator-org" class="form-input" placeholder="e.g. Translation Community" data-i18n-placeholder="settings.organizationPlaceholder" />
+                        </div>
+                    </div>
+
+                    <!-- AI Providers Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-ai" role="tabpanel">
+                        <p class="form-help" style="margin-bottom: 12px;" data-i18n="settings.aiProvidersHelp">Enable and configure online AI / translation providers (7 built-in + 3 custom slots).</p>
+                        <div id="ai-providers-list" class="provider-list"></div>
+                        <p class="settings-info-box" data-i18n="settings.aiNotice">The API key is securely stored in your local computer settings for model-assisted translations.</p>
+                    </div>
+
+                    <!-- Offline Models Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-offline" role="tabpanel">
+                        <p class="form-help" style="margin-bottom: 12px;" data-i18n="settings.offlineModelsHelp">Enable and configure local / offline models (e.g. Ollama, LM Studio, local Llama/Muse).</p>
+                        <div id="offline-models-list" class="provider-list"></div>
+                    </div>
+
+                    <!-- Crowdin Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-crowdin" role="tabpanel">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <p class="form-help" style="margin: 0;" data-i18n="settings.crowdinHelp">Crowdin projektek (pl. Spyder stb.). Kapcsold be az aktív projekteket, vagy adj hozzá újat a + gombbal.</p>
+                            <button type="button" id="btn-add-crowdin-project" class="btn-secondary" style="flex-shrink: 0; font-size: 13px; padding: 6px 12px;">+ Új projekt</button>
+                        </div>
+                        <div id="crowdin-projects-list" class="provider-list"></div>
+                    </div>
+
+                    <!-- Weblate Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-weblate" role="tabpanel">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <p class="form-help" style="margin: 0;" data-i18n="settings.weblateHelp">Weblate projektek / komponensek. Kapcsold be az aktív projekteket, vagy adj hozzá újat a + gombbal.</p>
+                            <button type="button" id="btn-add-weblate-project" class="btn-secondary" style="flex-shrink: 0; font-size: 13px; padding: 6px 12px;">+ Új projekt</button>
+                        </div>
+                        <div id="weblate-projects-list" class="provider-list"></div>
+                    </div>
+
+                    <!-- Appearance Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-appearance" role="tabpanel">
+                        <div class="form-group">
+                            <div class="form-label" data-i18n="settings.theme">Theme</div>
+                            <div class="theme-options">
+                                <button type="button" class="theme-option active" data-settings-theme="dark">
+                                    <span class="theme-swatch dark-swatch"></span>
+                                    <span data-i18n="appearance.themeDark">Dark Indigo</span>
+                                </button>
+                                <button type="button" class="theme-option" data-settings-theme="light">
+                                    <span class="theme-swatch light-swatch"></span>
+                                    <span data-i18n="appearance.themeLight">Crisp Light</span>
+                                </button>
+                                <button type="button" class="theme-option" data-settings-theme="midnight">
+                                    <span class="theme-swatch midnight-swatch"></span>
+                                    <span data-i18n="appearance.themeMidnight">Midnight OLED</span>
+                                </button>
+                                <button type="button" class="theme-option" data-settings-theme="sepia">
+                                    <span class="theme-swatch sepia-swatch"></span>
+                                    <span data-i18n="appearance.themeSepia">Warm Sepia</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label" data-i18n="settings.fontSize">Font Size</div>
+                            <div class="fontsize-options">
+                                <button type="button" class="fontsize-btn" data-settings-size="12">Compact (12px)</button>
+                                <button type="button" class="fontsize-btn active" data-settings-size="14">Standard (14px)</button>
+                                <button type="button" class="fontsize-btn" data-settings-size="16">Large (16px)</button>
+                                <button type="button" class="fontsize-btn" data-settings-size="18">Extra Large (18px)</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-font-family" class="form-label" data-i18n="settings.fontFamily">Font Family</label>
+                            <select id="setting-font-family" class="form-select">
+                                <option value="JetBrains Mono">JetBrains Mono</option>
+                                <option value="Inter">Inter (Sans-serif)</option>
+                                <option value="Fira Code">Fira Code</option>
+                                <option value="Cascadia Code">Cascadia Code</option>
+                                <option value="monospace">System Monospace</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Spell-checker Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-spellcheck" role="tabpanel">
+                        <div class="form-group">
+                            <label class="form-checkbox-label">
+                                <input type="checkbox" id="setting-spellcheck-enabled" class="form-checkbox" checked />
+                                <span data-i18n="settings.spellcheckEnabled">Enable spell-checker</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-spellcheck-engine" class="form-label" data-i18n="settings.spellcheckEngine">Spell-check engine</label>
+                            <p class="form-help" data-i18n="settings.spellcheckEngineHelp">Choose between system dictionaries (Hunspell, Aspell), cloud API (LanguageTool), or built-in browser engine</p>
+                            <select id="setting-spellcheck-engine" class="form-select">
+                                <option value="hunspell">Hunspell (Offline .dic/.aff)</option>
+                                <option value="aspell">GNU Aspell</option>
+                                <option value="languagetool">LanguageTool (API)</option>
+                                <option value="webview">Webview / Browser Native</option>
+                                <option value="disabled">Disabled</option>
+                            </select>
+                        </div>
+                        <div id="spellcheck-engine-status" class="settings-info-box">
+                            🔍 Detecting spell-checker engines and dictionaries…
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-spellcheck-lang-mode" class="form-label" data-i18n="settings.spellcheckLangMode">Check language</label>
+                            <p class="form-help" data-i18n="settings.spellcheckLangModeHelp">Automatically follow target language of opened file or use a fixed language</p>
+                            <select id="setting-spellcheck-lang-mode" class="form-select">
+                                <option value="auto" data-i18n="settings.spellcheckLangAuto">Follow target language automatically (recommended)</option>
+                                <option value="fixed" data-i18n="settings.spellcheckLangFixed">Use fixed language</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="spellcheck-fixed-lang-group">
+                            <label for="setting-spellcheck-fixed-lang" class="form-label" data-i18n="settings.spellcheckFixedLang">Selected language</label>
+                            <select id="setting-spellcheck-fixed-lang" class="form-select">
+                                <option value="hu">Magyar (hu / hu_HU)</option>
+                                <option value="en_US">English - United States (en_US)</option>
+                                <option value="en_GB">English - Great Britain (en_GB)</option>
+                                <option value="de">Deutsch (de / de_DE)</option>
+                                <option value="fr">Français (fr)</option>
+                                <option value="es">Español (es)</option>
+                                <option value="pt">Português (pt)</option>
+                                <option value="it">Italiano (it)</option>
+                                <option value="ru">Русский (ru)</option>
+                                <option value="pl">Polski (pl)</option>
+                                <option value="sk">Slovenčina (sk)</option>
+                                <option value="uk">Українська (uk)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="spellcheck-custom-dict-group">
+                            <label for="setting-spellcheck-dict-path" class="form-label" data-i18n="settings.spellcheckCustomDict">Custom dictionary directory (.dic/.aff)</label>
+                            <p class="form-help" data-i18n="settings.spellcheckCustomDictHelp">Optional folder with supplementary Hunspell dictionaries</p>
+                            <input type="text" id="setting-spellcheck-dict-path" class="form-input" placeholder="e.g. /usr/share/hunspell or custom folder path" data-i18n-placeholder="settings.spellcheckCustomDictPlaceholder" />
+                        </div>
+                        <div class="form-group" id="spellcheck-lt-url-group">
+                            <label for="setting-spellcheck-lt-url" class="form-label" data-i18n="settings.spellcheckLtUrl">LanguageTool Server API URL</label>
+                            <p class="form-help" data-i18n="settings.spellcheckLtUrlHelp">LanguageTool checking endpoint (default: https://api.languagetool.org/v2/check)</p>
+                            <input type="text" id="setting-spellcheck-lt-url" class="form-input" placeholder="https://api.languagetool.org/v2/check" data-i18n-placeholder="settings.spellcheckLtUrlPlaceholder" />
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label" data-i18n="settings.spellcheckUserDictTitle">Personal User Dictionary (Exceptions)</div>
+                            <p class="form-help" data-i18n="settings.spellcheckUserDictHelp">Words and technical terms that should never be flagged as mistakes</p>
+                            <div class="user-dict-add-row">
+                                <input type="text" id="setting-user-dict-input" class="form-input" placeholder="New word or technical phrase…" aria-label="New word or technical phrase" data-i18n-placeholder="settings.spellcheckWordPlaceholder" data-i18n-aria="settings.spellcheckWordPlaceholder" />
+                                <button type="button" id="btn-add-user-dict-word" class="btn-secondary" data-i18n="settings.spellcheckAddWord">Add Word</button>
+                            </div>
+                            <div id="user-dict-chips" class="user-dict-chips">
+                                <span class="user-dict-empty" data-i18n="settings.spellcheckNoUserWords">No custom words registered in the dictionary yet.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span id="settings-feedback" class="settings-feedback hidden" data-i18n="settings.savedSuccess">Settings saved!</span>
+                <button type="button" id="btn-cancel-settings" class="btn-secondary" data-i18n="settings.cancel">Cancel</button>
+                <button type="button" id="btn-apply-settings" class="btn-secondary" data-i18n="settings.apply">Apply</button>
+                <button type="button" id="btn-save-settings" class="btn-primary" data-i18n="settings.save">Save Settings</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Find & Replace Modal (Ctrl+H) -->
+    <dialog id="replace-modal" class="modal-overlay hidden" aria-labelledby="replace-title">
+        <div class="modal-card" style="max-width: 500px; width: 92vw;">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">🔍</span>
+                    <h2 id="replace-title" data-i18n="menu.findReplace">Keresés és csere</h2>
+                </div>
+                <button id="btn-close-replace" class="modal-close-btn" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="form-group">
+                    <label for="input-replace-find" class="form-label" data-i18n="replace.findLabel">Keresendő szöveg (a fordításokban)</label>
+                    <input type="text" id="input-replace-find" class="form-input" placeholder="Keresés…" />
+                </div>
+                <div class="form-group">
+                    <label for="input-replace-with" class="form-label" data-i18n="replace.withLabel">Csere erre</label>
+                    <input type="text" id="input-replace-with" class="form-input" placeholder="Új szöveg…" />
+                </div>
+                <label class="form-checkbox-label">
+                    <input type="checkbox" id="input-replace-case" class="form-checkbox" />
+                    <span data-i18n="replace.caseSensitive">Kis- és nagybetűk megkülönböztetése</span>
+                </label>
+                <div id="replace-status-msg" class="form-help"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btn-replace-current" class="btn-secondary" data-i18n="replace.replaceCurrent">Csere az aktuálisban</button>
+                <button type="button" id="btn-replace-all" class="btn-primary" data-i18n="replace.replaceAll">Összes cseréje</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Crowdin / Weblate Sync Modal -->
+    <dialog id="sync-modal" class="modal-overlay hidden" aria-labelledby="sync-title">
+        <div class="modal-card" style="max-width: 640px; width: 92vw;">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">🌐</span>
+                    <h2 id="sync-title">Crowdin Szinkronizálás</h2>
+                </div>
+                <button id="btn-close-sync" class="modal-close-btn" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" id="sync-platform-group" style="display: none; width: 140px;">
+                        <label for="sync-platform-select" class="form-label">Platform</label>
+                        <select id="sync-platform-select" class="form-select">
+                            <option value="crowdin">Crowdin</option>
+                            <option value="weblate">Weblate</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 180px;">
+                        <label for="sync-project-select" class="form-label">Projekt</label>
+                        <select id="sync-project-select" class="form-select"></select>
+                    </div>
+                    <div class="form-group" style="width: 120px;">
+                        <label for="sync-target-lang" class="form-label">Célnyelv</label>
+                        <input type="text" id="sync-target-lang" class="form-input" value="hu" placeholder="pl. hu" />
+                    </div>
+                    <button type="button" id="btn-sync-refresh" class="btn-secondary" style="height: 36px;">🔄 Lista frissítése</button>
+                </div>
+                <div id="sync-remote-list" class="settings-recent-list" style="max-height: 240px;">
+                    <div class="menu-empty-hint">Kattints a „Lista frissítése” gombra a távoli fájlok/nyelvek lekéréséhez.</div>
+                </div>
+                <div id="sync-status-msg" class="form-help"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btn-sync-push" class="btn-secondary">⬆️ Jelenlegi fájl feltöltése (Push)</button>
+                <button type="button" id="btn-sync-pull" class="btn-primary">⬇️ Letöltés és megnyitás (Pull)</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- About Modal -->
+    <dialog id="about-modal" class="modal-overlay hidden" aria-labelledby="about-title">
+        <div class="modal-card about-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <img src="icons/32x32.png" alt="TranslatorAPP Logo" class="app-logo-img theme-logo--dark" />
+                    <img src="icons/128x128-light.png" alt="TranslatorAPP Logo" class="app-logo-img theme-logo--light" />
+                    <h2 id="about-title" data-i18n="about.title">About TranslatorAPP</h2>
+                </div>
+                <button id="btn-close-about" class="modal-close-btn" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body about-body">
+                <div class="about-hero">
+                    <img src="icons/128x128.png" alt="TranslatorAPP" class="about-large-logo theme-logo--dark" />
+                    <img src="icons/128x128-light.png" alt="TranslatorAPP" class="about-large-logo theme-logo--light" />
+                    <h3>TranslatorAPP</h3>
+                    <div id="about-version-text" class="about-version">0.0.1</div>
+                    <p class="about-desc" data-i18n="about.description">A modern, lightweight desktop translation editor built with Tauri and modern web standards.</p>
+                </div>
+                <div class="about-formats-section">
+                    <h4 data-i18n="about.supportedFormats">Supported Formats</h4>
+                    <div class="format-badges">
+                        <span class="fmt-pill">PO / POT / MO</span>
+                        <span class="fmt-pill">JSON</span>
+                        <span class="fmt-pill">INI / CFG / CONF</span>
+                        <span class="fmt-pill">Windows RC</span>
+                        <span class="fmt-pill">.NET RESX</span>
+                        <span class="fmt-pill">Java Properties</span>
+                        <span class="fmt-pill">Markdown</span>
+                        <span class="fmt-pill">reStructuredText</span>
+                        <span class="fmt-pill">AsciiDoc</span>
+                    </div>
+                </div>
+                <div class="about-meta">
+                    <p><span data-i18n="about.author">Author</span>: Mihaly Nyilas</p>
+                    <p data-i18n="about.license">License: AGPLv3+</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btn-about-done" class="btn-primary" data-i18n="about.close">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Rename Target Modal -->
+    <dialog id="rename-target-modal" class="modal-overlay hidden" aria-labelledby="rename-target-title">
+        <div class="modal-card modal-compact-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon-badge">✏️</span>
+                    <h2 id="rename-target-title" data-i18n="dialog.renameTargetTitle">Rename Target File</h2>
+                </div>
+                <button id="btn-close-rename-modal" class="modal-close-btn" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-intro-text" data-i18n="dialog.renameTargetDesc">Specify the target filename for translations in the same directory:</p>
+                <div class="form-group">
+                    <label for="input-target-filename" class="form-label" data-i18n="dialog.targetFilename">Target Filename</label>
+                    <input type="text" id="input-target-filename" class="form-input" placeholder="e.g. hu.json, pt.po, messages_hu.po" />
+                    <p class="form-help" id="rename-target-help" data-i18n="dialog.renameTargetHelp">The extension should match the original file format.</p>
+                </div>
+                <div id="rename-target-status-notice" class="info-notice-box hidden">
+                    <span id="rename-notice-icon">ℹ️</span>
+                    <span id="rename-notice-text"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btn-cancel-rename" class="btn-secondary" data-i18n="settings.cancel">Cancel</button>
+                <button type="button" id="btn-confirm-rename" class="btn-primary" data-i18n="target.rename">Rename</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="components/app.js" type="module"></script>
+</body>
+</html>
