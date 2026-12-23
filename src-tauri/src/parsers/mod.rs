@@ -13,6 +13,8 @@ pub mod properties_parser;
 pub mod rc_parser;
 pub mod resx_parser;
 pub mod rst_parser;
+pub mod ts_parser;
+pub mod xml_parser;
 
 use crate::models::{FileFormat, TranslationFile};
 
@@ -50,5 +52,7 @@ pub fn get_parser(format: &FileFormat) -> Box<dyn TranslationParser> {
         FileFormat::Rc => Box::new(rc_parser::RcParser),
         FileFormat::Resx => Box::new(resx_parser::ResxParser),
         FileFormat::Properties => Box::new(properties_parser::PropertiesParser),
+        FileFormat::Ts => Box::new(ts_parser::TsParser),
+        FileFormat::Xml => Box::new(xml_parser::XmlParser),
     }
 }

@@ -17,6 +17,8 @@ pub enum FileFormat {
     Rc,
     Resx,
     Properties,
+    Ts,
+    Xml,
 }
 
 impl FileFormat {
@@ -31,6 +33,8 @@ impl FileFormat {
             "rc" => Some(Self::Rc),
             "resx" => Some(Self::Resx),
             "properties" => Some(Self::Properties),
+            "ts" => Some(Self::Ts),
+            "xml" => Some(Self::Xml),
             _ => None,
         }
     }
@@ -46,6 +50,8 @@ impl FileFormat {
             Self::Rc => "Windows Resource Script",
             Self::Resx => ".NET RESX",
             Self::Properties => "Java Properties",
+            Self::Ts => "Qt Linguist (.ts)",
+            Self::Xml => "XML",
         }
     }
 }

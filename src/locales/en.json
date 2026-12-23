@@ -122,6 +122,8 @@
         "rcFiles": "Windows Resource Script (*.rc)",
         "resxFiles": ".NET Resource (*.resx)",
         "propertiesFiles": "Java Properties (*.properties)",
+        "tsFiles": "Qt Linguist (*.ts)",
+        "xmlFiles": "XML (*.xml)",
         "dropTitle": "Drop to open",
         "dropDesc": "Release to open translation file",
         "moCompiled": "Binary .mo catalog compiled successfully:\n{path}",
@@ -251,6 +253,8 @@
         "ini": "INI Configuration",
         "rc": "Windows Resource (.rc)",
         "resx": ".NET RESX",
-        "properties": "Java Properties"
+        "properties": "Java Properties",
+        "ts": "Qt Linguist (.ts)",
+        "xml": "XML"
     }
 }

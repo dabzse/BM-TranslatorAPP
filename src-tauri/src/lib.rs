@@ -163,8 +163,8 @@ fn open_file(
         file.target_exists = std::path::Path::new(&suggested_target).exists();
         file.target_path = Some(suggested_target);
     }
-    // Case 2: Monolingual formats (Json, Ini, Properties, Asciidoc, Markdown, Rst, Rc)
-    else if format != FileFormat::Po && format != FileFormat::Resx {
+    // Case 2: Monolingual formats (Json, Ini, Properties, Asciidoc, Markdown, Rst, Rc, Xml)
+    else if format != FileFormat::Po && format != FileFormat::Resx && format != FileFormat::Ts {
         let is_source = if let Some(ref lang) = detected_lang {
             lang.to_lowercase() != default_target.to_lowercase()
         } else {
@@ -967,6 +967,8 @@ fn get_supported_extensions() -> Vec<String> {
         "rc".to_string(),
         "resx".to_string(),
         "properties".to_string(),
+        "ts".to_string(),
+        "xml".to_string(),
     ]
 }
 

@@ -113,6 +113,8 @@
         "confirmClose": "Nem mentett változtatásai vannak. Biztosan be akarja zárni a fájlt?",
         "allFiles": "Minden fájl",
         "poFiles": "PO/Gettext (*.po, *.pot, *.mo)",
+        "tsFiles": "Qt Linguist (*.ts)",
+        "xmlFiles": "XML (*.xml)",
         "moCompiled": "A bináris .mo fájl sikeresen elkészült:\n{path}",
         "savedAsTarget": "A fordítás sikeresen mentve ide: {target}\n(A forrásfájl érintetlen maradt: {source})",
         "renameTargetTitle": "Célfájl átnevezése",
@@ -230,7 +232,9 @@
         "conf": "Rendszerkonfigurációs fájl",
         "rc": "Windows Resource Script",
         "resx": ".NET erőforrásfájl",
-        "properties": "Java ResourceBundle"
+        "properties": "Java ResourceBundle",
+        "ts": "Qt Linguist (.ts)",
+        "xml": "XML"
     },
     "actions": {
         "browse": "Tallózás",

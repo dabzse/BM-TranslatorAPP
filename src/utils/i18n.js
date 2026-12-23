@@ -224,6 +224,8 @@ const enDictionary = {
         rcFiles: "Windows Resource Script (*.rc)",
         resxFiles: ".NET Resource (*.resx)",
         propertiesFiles: "Java Properties (*.properties)",
+        tsFiles: "Qt Linguist (*.ts)",
+        xmlFiles: "XML (*.xml)",
         dropTitle: "Drop to open",
         dropDesc: "Release to open translation file",
         confirmClose: "You have unsaved changes. Do you want to close without saving?",
@@ -245,6 +247,8 @@ const enDictionary = {
         rc: "Windows Resource (.rc)",
         resx: ".NET RESX",
         properties: "Java Properties",
+        ts: "Qt Linguist (.ts)",
+        xml: "XML",
     },
 };
 
@@ -443,6 +447,8 @@ const huDictionary = {
         rcFiles: "Windows erőforrás (*.rc)",
         resxFiles: ".NET erőforrás (*.resx)",
         propertiesFiles: "Java tulajdonságok (*.properties)",
+        tsFiles: "Qt Linguist (*.ts)",
+        xmlFiles: "XML (*.xml)",
         dropTitle: "Húzza ide a megnyitáshoz",
         dropDesc: "Engedje fel a fordítási fájl megnyitásához",
         confirmClose: "Nem mentett módosításai vannak. Biztosan be akarja zárni mentés nélkül?",
@@ -464,6 +470,8 @@ const huDictionary = {
         rc: "Windows erőforrás (.rc)",
         resx: ".NET RESX",
         properties: "Java tulajdonságok",
+        ts: "Qt Linguist (.ts)",
+        xml: "XML",
     },
 };
 

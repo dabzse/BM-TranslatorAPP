@@ -68,7 +68,7 @@ const state = {
     currentSuggestions: [],
 
     /** @type {string} Authoritative app version loaded from Cargo.toml via backend */
-    appVersion: "0.0.1",
+    appVersion: "0.0.2",
 
     /** @type {number} Active plural form index (0 = singular, 1..N = plural) */
     activePluralIndex: 0,
@@ -571,6 +571,8 @@ function getDialogFilters() {
                 "rc",
                 "resx",
                 "properties",
+                "ts",
+                "xml",
             ],
         },
         { name: t("dialog.jsonFiles"), extensions: ["json"] },
@@ -585,6 +587,8 @@ function getDialogFilters() {
         { name: t("dialog.rcFiles"), extensions: ["rc"] },
         { name: t("dialog.resxFiles"), extensions: ["resx"] },
         { name: t("dialog.propertiesFiles"), extensions: ["properties"] },
+        { name: t("dialog.tsFiles"), extensions: ["ts"] },
+        { name: t("dialog.xmlFiles"), extensions: ["xml"] },
         { name: t("dialog.allFiles"), extensions: ["*"] },
     ];
 }
