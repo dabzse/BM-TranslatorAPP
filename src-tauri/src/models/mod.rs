@@ -352,6 +352,10 @@ pub struct AppSettings {
     pub spellcheck_languagetool_url: String,
     #[serde(default = "default_empty_vec")]
     pub spellcheck_user_dictionary: Vec<String>,
+    #[serde(default = "default_hu_dict_update_mode")]
+    pub hu_dict_update_mode: String,
+    #[serde(default = "default_empty_str")]
+    pub hu_dict_update_url: String,
 }
 
 fn default_empty_str() -> String {
@@ -398,6 +402,9 @@ fn default_spellcheck_lt_url() -> String {
 }
 fn default_empty_vec() -> Vec<String> {
     Vec::new()
+}
+fn default_hu_dict_update_mode() -> String {
+    "manual".to_string()
 }
 
 fn default_weblate_url() -> String {
@@ -507,6 +514,8 @@ impl Default for AppSettings {
             spellcheck_custom_dict_path: String::new(),
             spellcheck_languagetool_url: "https://api.languagetool.org/v2/check".to_string(),
             spellcheck_user_dictionary: Vec::new(),
+            hu_dict_update_mode: "manual".to_string(),
+            hu_dict_update_url: String::new(),
         }
     }
 }

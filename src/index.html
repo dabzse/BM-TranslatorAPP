@@ -480,6 +480,17 @@
                                                 />
                                             </svg>
                                         </button>
+                                        <button
+                                            id="btn-hu-dictionary"
+                                            type="button"
+                                            class="mini-btn hu-dict-toggle-btn hidden"
+                                            title="Magyar szótár és segédlet"
+                                            data-i18n-title="huDict.toggleTitle"
+                                        >
+                                            <span>📖</span>
+                                            <span data-i18n="huDict.buttonLabel">Szótár</span>
+                                            <span id="hu-dict-btn-count" class="hu-dict-btn-count hidden">0</span>
+                                        </button>
                                         <span id="target-spellcheck-pill" class="spellcheck-pill clean" title="Helyesírás-ellenőrző állapota">✓ Helyesírás</span>
                                     </div>
                                 </div>
@@ -679,6 +690,62 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Hungarian External Dictionary Bottom Drawer -->
+                <section id="hu-dictionary-drawer" class="hu-dictionary-drawer hidden" aria-label="Magyar szótár és fordítási segédlet">
+                    <div class="hu-dict-header">
+                        <div class="hu-dict-title-group">
+                            <span>📖</span>
+                            <span class="hu-dict-title" data-i18n="huDict.panelTitle">Magyar szótár</span>
+                            <span id="hu-dict-match-badge" class="hu-dict-badge">0</span>
+                            <span id="hu-dict-file-info" class="hu-dict-file-info"></span>
+                        </div>
+                        <div class="hu-dict-controls">
+                            <input
+                                type="search"
+                                id="hu-dict-search"
+                                class="hu-dict-search"
+                                placeholder="Keresés angol, magyar, terület vagy megjegyzés alapján…"
+                                data-i18n-placeholder="huDict.searchPlaceholder"
+                            />
+                            <button
+                                type="button"
+                                id="btn-hu-dict-all"
+                                class="mini-btn hu-dict-filter-btn"
+                                data-i18n="huDict.showAll"
+                            >Összes</button>
+                            <button
+                                type="button"
+                                id="btn-hu-dict-update"
+                                class="mini-btn hu-dict-text-btn"
+                                title="Frissítések keresése most"
+                                data-i18n-title="huDict.checkUpdatesNow"
+                            >🔄 <span data-i18n="huDict.checkUpdatesShort">Frissítés</span></button>
+                            <button
+                                type="button"
+                                id="btn-hu-dict-open-dir"
+                                class="mini-btn"
+                                title="Szótár mappa megnyitása"
+                                data-i18n-title="huDict.openFolder"
+                            >📁</button>
+                            <button
+                                type="button"
+                                id="btn-hu-dict-reload"
+                                class="mini-btn"
+                                title="Szótár újratöltése"
+                                data-i18n-title="huDict.reload"
+                            >↻</button>
+                            <button
+                                type="button"
+                                id="btn-hu-dict-close"
+                                class="mini-btn"
+                                title="Bezárás"
+                                data-i18n-title="actions.close"
+                            >×</button>
+                        </div>
+                    </div>
+                    <div id="hu-dict-body" class="hu-dict-body"></div>
+                </section>
             </div>
         </main>
 
@@ -856,6 +923,24 @@
                                 <span data-i18n="settings.compileMoOnSave">Automatically compile .mo binary file when saving .po (Poedit-style)</span>
                             </label>
                             <p class="form-help" data-i18n="settings.compileMoOnSaveHelp">Creates binary .mo Gettext catalog automatically next to .po upon save</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-hu-dict-update-mode" class="form-label" data-i18n="huDict.updateSettingsTitle">Hungarian Dictionary Updates</label>
+                            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                                <select id="setting-hu-dict-update-mode" class="form-select" style="max-width: 240px;">
+                                    <option value="manual" data-i18n="huDict.updateModeManual">Manual</option>
+                                    <option value="auto" data-i18n="huDict.updateModeAuto">Automatic (on startup)</option>
+                                </select>
+                                <button type="button" id="btn-hu-dict-check-now-settings" class="btn-secondary" style="font-size: 12px; padding: 6px 12px;" data-i18n="huDict.checkUpdatesNow">Check for Updates Now</button>
+                            </div>
+                            <input
+                                type="url"
+                                id="setting-hu-dict-update-url"
+                                class="form-input"
+                                placeholder="https://.../openscope-dict-eng-hun.csv"
+                            />
+                            <p class="form-help" data-i18n="huDict.updateUrlHelp">Optional remote CSV/TSV URL. Downloaded file is saved as openscope-dict-eng-hun.csv in the dictionaries folder.</p>
+                            <div id="hu-dict-update-status" class="form-help hidden"></div>
                         </div>
                         <div class="form-group">
                             <label for="setting-recent-max" class="form-label" data-i18n="settings.recentFilesMax">Recent Files History Count</label>

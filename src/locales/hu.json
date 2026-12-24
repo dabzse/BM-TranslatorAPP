@@ -247,5 +247,32 @@
         "apply": "Alkalmaz",
         "close": "Bezárás",
         "save": "Mentés"
+    },
+    "huDict": {
+        "buttonLabel": "Szótár",
+        "toggleTitle": "Magyar szótár és fordítási segédlet",
+        "panelTitle": "Magyar szótár",
+        "searchPlaceholder": "Keresés angol, magyar, terület vagy megjegyzés alapján…",
+        "showAll": "Összes",
+        "checkUpdatesNow": "Frissítések keresése most",
+        "checkUpdatesShort": "Frissítés",
+        "openFolder": "Szótár mappa megnyitása",
+        "reload": "Szótár újratöltése",
+        "noFilesShort": "Nincs betöltött CSV/TSV",
+        "emptyDirectory": "Nem található CSV/TSV szótárfájl itt: {dir}",
+        "noAutoMatches": "Nincs szótári egyezés az aktuális forrásszövegben. Használd a keresőt vagy az „Összes” gombot.",
+        "noSearchResults": "Nincs a keresésnek megfelelő találat.",
+        "insertHint": "Kattints a fordítás beszúrásához",
+        "colEn": "Angol",
+        "colPos": "Szófaj",
+        "colHu": "Magyar",
+        "colDomain": "Terület",
+        "colNote": "Megjegyzés",
+        "updateSettingsTitle": "Magyar szótár frissítése",
+        "updateModeManual": "Kézi",
+        "updateModeAuto": "Automatikus (indításkor)",
+        "updateUrlHelp": "Opcionális távoli CSV/TSV URL. A letöltött fájl openscope-dict-eng-hun.csv néven kerül a dictionaries mappába.",
+        "missingUpdateUrl": "Előbb adj meg egy szótárfrissítési URL-t.",
+        "checkingUpdates": "Szótárfrissítések keresése…"
     }
 }

@@ -1195,7 +1195,8 @@ body {
 .panel-actions {
     margin-left: auto;
     display: flex;
-    gap: 4px;
+    align-items: center;
+    gap: 6px;
 }
 
 .mini-btn {
@@ -3536,4 +3537,250 @@ dialog.modal-overlay.hidden {
     border: 1px solid var(--border-subtle);
     width: 100%;
     box-sizing: border-box;
+}
+
+/* Hungarian External Dictionary Bottom Drawer */
+.hu-dict-toggle-btn,
+.hu-dict-filter-btn,
+.hu-dict-text-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-default);
+    background: var(--surface-2);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.hu-dict-toggle-btn:hover,
+.hu-dict-filter-btn:hover,
+.hu-dict-text-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.hu-dict-toggle-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+}
+
+.hu-dict-toggle-btn.hidden,
+.hu-dict-btn-count.hidden,
+.hu-dictionary-drawer.hidden {
+    display: none;
+}
+
+.hu-dict-btn-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.2);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.hu-dict-toggle-btn.active .hu-dict-btn-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+.hu-dictionary-drawer {
+    display: flex;
+    flex-direction: column;
+    height: 230px;
+    min-height: 140px;
+    max-height: 45vh;
+    border-top: 2px solid var(--border-default);
+    background: var(--surface-1);
+    flex-shrink: 0;
+}
+
+.hu-dict-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+}
+
+.hu-dict-title-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.hu-dict-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.hu-dict-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--accent-soft, rgba(59, 130, 246, 0.14));
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.hu-dict-file-info {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+}
+
+.hu-dict-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hu-dict-search {
+    width: 240px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font-size: 12px;
+}
+
+.hu-dict-filter-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+}
+
+.hu-dict-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.hu-dict-empty {
+    padding: 18px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
+.hu-dict-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.hu-dict-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.hu-dict-table tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.hu-dict-table tbody tr:hover {
+    background: var(--surface-2);
+}
+
+.hu-dict-table td {
+    padding: 6px 10px;
+    vertical-align: top;
+    line-height: 1.4;
+}
+
+.hu-dict-col-en {
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.hu-dict-pos-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-family: var(--font-mono);
+}
+
+.hu-dict-insert-btn {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+    background: var(--accent-soft, rgba(59, 130, 246, 0.12));
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.hu-dict-insert-btn:hover {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+}
+
+.hu-dict-domain-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.hu-dict-col-note {
+    color: var(--text-secondary);
+}
+
+.hu-dict-col-note strong {
+    color: #ef4444;
+    font-weight: 700;
 }

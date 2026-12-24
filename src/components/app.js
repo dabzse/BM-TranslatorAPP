@@ -320,7 +320,19 @@ const state = {
         spellcheck_custom_dict_path: "",
         spellcheck_languagetool_url: "https://api.languagetool.org/v2/check",
         spellcheck_user_dictionary: [],
+        hu_dict_update_mode: "manual",
+        hu_dict_update_url: "",
     },
+
+    /** @type {Record<string, any>} */
+    huDictionary: {
+        loaded: false,
+        directory: "",
+        files: [],
+        entries: [],
+    },
+    huDictOpen: false,
+    huDictShowAll: false,
 
     /** @type {any[]} Currently detected spelling errors */
     spellingErrors: [],
@@ -488,6 +500,24 @@ const dom = {
     settingAppMode: $("setting-app-mode"),
     btnClearRecentSettings: $("btn-clear-recent-settings"),
     settingCompileMo: $("setting-compile-mo"),
+    settingHuDictUpdateMode: $("setting-hu-dict-update-mode"),
+    settingHuDictUpdateUrl: $("setting-hu-dict-update-url"),
+    btnHuDictCheckNowSettings: $("btn-hu-dict-check-now-settings"),
+    huDictUpdateStatus: $("hu-dict-update-status"),
+
+    // Hungarian external dictionary drawer & toggle
+    btnHuDictionary: $("btn-hu-dictionary"),
+    huDictBtnCount: $("hu-dict-btn-count"),
+    huDictionaryDrawer: $("hu-dictionary-drawer"),
+    huDictMatchBadge: $("hu-dict-match-badge"),
+    huDictFileInfo: $("hu-dict-file-info"),
+    huDictSearch: $("hu-dict-search"),
+    btnHuDictAll: $("btn-hu-dict-all"),
+    btnHuDictUpdate: $("btn-hu-dict-update"),
+    btnHuDictOpenDir: $("btn-hu-dict-open-dir"),
+    btnHuDictReload: $("btn-hu-dict-reload"),
+    btnHuDictClose: $("btn-hu-dict-close"),
+    huDictBody: $("hu-dict-body"),
     settingTranslatorName: $("setting-translator-name"),
     settingTranslatorEmail: $("setting-translator-email"),
     settingTranslatorOrg: $("setting-translator-org"),
@@ -746,6 +776,7 @@ function loadFile(file) {
     } else {
         renderSuggestions([]);
     }
+    void updateHuDictionaryAvailability(file);
 }
 
 /**
@@ -789,6 +820,7 @@ async function closeCurrentFile() {
     dom.pluralSourceBox?.classList.add("hidden");
     dom.pluralTabsBar?.classList.add("hidden");
     renderEntryNotes(null);
+    void updateHuDictionaryAvailability(null);
     dom.currentFileName.textContent = t("titlebar.noFile");
     dom.currentFileName.title = "";
     if (dom.targetFileContainer) {
@@ -966,8 +998,9 @@ function selectEntry(entryId) {
         selectedEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
-    // Refresh translation knowledge, QA & spellcheck for the selected entry
+    // Refresh translation knowledge, QA, Hungarian dictionary & spellcheck
     renderEntryNotes(entry);
+    renderHuDictionaryPanel(entry);
     updateKnowledgeSuggestions(entry);
     runQaValidation(entry, initialTarget);
     void triggerSpellCheck(initialTarget);
@@ -2641,6 +2674,18 @@ async function openSettingsModal() {
         dom.settingCompileMo.checked =
             state.settings.compile_mo_on_save !== false;
     }
+    if (dom.settingHuDictUpdateMode) {
+        dom.settingHuDictUpdateMode.value =
+            state.settings.hu_dict_update_mode === "auto" ? "auto" : "manual";
+    }
+    if (dom.settingHuDictUpdateUrl) {
+        dom.settingHuDictUpdateUrl.value =
+            state.settings.hu_dict_update_url || "";
+    }
+    if (dom.huDictUpdateStatus) {
+        dom.huDictUpdateStatus.textContent = "";
+        dom.huDictUpdateStatus.classList.add("hidden");
+    }
     populateSettingsProfile();
     populateSettingsAi();
     populateSettingsOffline();
@@ -2848,6 +2893,12 @@ async function saveSettingsFromModal(keepOpen = false) {
         compile_mo_on_save: dom.settingCompileMo
             ? dom.settingCompileMo.checked
             : state.settings.compile_mo_on_save !== false,
+        hu_dict_update_mode: dom.settingHuDictUpdateMode
+            ? dom.settingHuDictUpdateMode.value
+            : state.settings.hu_dict_update_mode || "manual",
+        hu_dict_update_url: dom.settingHuDictUpdateUrl
+            ? dom.settingHuDictUpdateUrl.value.trim()
+            : state.settings.hu_dict_update_url || "",
         translator_name: dom.settingTranslatorName?.value.trim() || "",
         translator_email: dom.settingTranslatorEmail?.value.trim() || "",
         translator_organization: dom.settingTranslatorOrg?.value.trim() || "",
@@ -3424,7 +3475,9 @@ async function persistWindowBoundsOnResize() {
 function initEditorInputEvents() {
     dom.targetEditor?.addEventListener("input", () => {
         if (!state.selectedEntryId) return;
-        const entry = state.allEntries.find((e) => e.id === state.selectedEntryId);
+        const entry = state.allEntries.find(
+            (e) => e.id === state.selectedEntryId,
+        );
         if (entry) runQaValidation(entry, dom.targetEditor.value);
         clearTimeout(state.saveDebounce);
         state.saveDebounce = setTimeout(() => {
@@ -3491,11 +3544,7 @@ function initEditorInputEvents() {
         if (entry) {
             const currentVal =
                 dom.targetEditor?.value ?? getActivePluralTargetText(entry);
-            void updateEntryTarget(
-                state.selectedEntryId,
-                currentVal,
-                "fuzzy",
-            );
+            void updateEntryTarget(state.selectedEntryId, currentVal, "fuzzy");
         }
     });
 
@@ -3599,6 +3648,7 @@ function initEvents() {
     initRenameTargetModalEvents();
     initEditorPanelEvents();
     initSpellcheckSidebarEvents();
+    initHuDictionaryEvents();
 
     dom.selectSourceLang?.addEventListener("change", async (e) => {
         if (!state.currentFile) return;
@@ -3638,6 +3688,7 @@ function initEvents() {
             void triggerSpellCheck(
                 dom.targetEditor ? dom.targetEditor.value : "",
             );
+            void updateHuDictionaryAvailability(updated);
         } catch (err) {
             console.error("Failed to update target language:", err);
         }
@@ -3953,6 +4004,12 @@ async function init() {
     await loadAppSettings();
     updateAboutVersionLabel();
     void loadAvailableSpellEngines();
+    if (
+        state.settings.hu_dict_update_mode === "auto" &&
+        state.settings.hu_dict_update_url?.trim()
+    ) {
+        void checkHuDictionaryUpdates(null, null, true);
+    }
 
     // Initialize event listeners
     initEvents();
@@ -4847,9 +4904,7 @@ async function executeReplaceAction(singleOnly) {
 
     if (!findText) {
         setReplaceStatus(
-            isEn
-                ? "⚠ Enter text to find."
-                : "⚠ Adja meg a keresendő szöveget.",
+            isEn ? "⚠ Enter text to find." : "⚠ Adja meg a keresendő szöveget.",
         );
         return;
     }
@@ -4890,5 +4945,335 @@ function initReplaceModalEvents() {
             e.preventDefault();
             void executeReplaceAction(true);
         }
+    });
+}
+
+// =========================================================================
+// External Hungarian Dictionary / Terminology Drawer
+// =========================================================================
+
+function isHungarianTarget(file) {
+    if (!file) return false;
+    const tgt = (
+        file.target_lang ||
+        state.settings?.default_target_lang ||
+        ""
+    ).trim();
+    return /^hu([-_]|$)/i.test(tgt);
+}
+
+async function ensureHuDictionaryLoaded(forceReload = false) {
+    if (state.huDictionary.loaded && !forceReload) {
+        return state.huDictionary;
+    }
+    try {
+        const res = await invoke("load_hu_dictionary");
+        state.huDictionary = {
+            loaded: true,
+            directory: res.directory || "",
+            files: res.files || [],
+            entries: res.entries || [],
+        };
+    } catch (err) {
+        console.error("Failed to load Hungarian dictionary:", err);
+        state.huDictionary = {
+            loaded: true,
+            directory: "",
+            files: [],
+            entries: [],
+        };
+    }
+    return state.huDictionary;
+}
+
+function escapeRegExpForDict(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function findHuDictionaryMatches(sourceText) {
+    const clean = (sourceText || "").trim();
+    if (!clean || !state.huDictionary.entries.length) return [];
+
+    // Strip mnemonic accelerator '&' (e.g. "h&otkeys" -> "hotkeys", "C&heck" -> "Check")
+    const normalized = clean
+        .replace(/&&/g, " ")
+        .replace(/&([a-z0-9])/gi, "$1");
+    const lower = normalized.toLowerCase();
+    const matches = [];
+
+    for (const item of state.huDictionary.entries) {
+        const term = (item.en || "").trim();
+        if (!term) continue;
+        const escaped = escapeRegExpForDict(term.toLowerCase());
+        const re = new RegExp(
+            `(?:^|[^a-z0-9_])${escaped}(?:$|[^a-z0-9_])`,
+            "i",
+        );
+        if (re.test(lower)) {
+            matches.push(item);
+        }
+    }
+
+    matches.sort((a, b) => {
+        const lenDiff = b.en.length - a.en.length;
+        if (lenDiff !== 0) return lenDiff;
+        return a.en.localeCompare(b.en);
+    });
+
+    return matches;
+}
+
+function formatDictNoteHtml(note) {
+    let safe = escapeHtml(note || "");
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    return safe;
+}
+
+function insertHuDictTranslation(text) {
+    const isTabbed =
+        document
+            .getElementById("layout-tabs-view")
+            ?.classList.contains("active") && dom.tabTargetEditor;
+    const editor = isTabbed ? dom.tabTargetEditor : dom.targetEditor;
+    if (!editor || !text) return;
+
+    const start = editor.selectionStart ?? editor.value.length;
+    const end = editor.selectionEnd ?? editor.value.length;
+    const current = editor.value;
+
+    if (!current.trim()) {
+        editor.value = text;
+    } else {
+        editor.value = current.slice(0, start) + text + current.slice(end);
+        const cursorPos = start + text.length;
+        editor.setSelectionRange(cursorPos, cursorPos);
+    }
+
+    editor.focus();
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function renderHuDictionaryPanel(entryOverride = undefined) {
+    const active = isHungarianTarget(state.currentFile);
+    if (!active) {
+        dom.btnHuDictionary?.classList.add("hidden");
+        dom.huDictionaryDrawer?.classList.add("hidden");
+        return;
+    }
+
+    dom.btnHuDictionary?.classList.remove("hidden");
+
+    const entry =
+        entryOverride !== undefined
+            ? entryOverride
+            : state.allEntries.find((e) => e.id === state.selectedEntryId) ||
+              null;
+
+    const autoMatches = entry ? findHuDictionaryMatches(entry.source) : [];
+
+    if (dom.huDictBtnCount) {
+        dom.huDictBtnCount.textContent = String(autoMatches.length);
+        dom.huDictBtnCount.classList.toggle("hidden", autoMatches.length === 0);
+    }
+
+    if (!state.huDictOpen || !dom.huDictionaryDrawer) {
+        dom.huDictionaryDrawer?.classList.add("hidden");
+        dom.btnHuDictionary?.classList.remove("active");
+        return;
+    }
+
+    dom.huDictionaryDrawer.classList.remove("hidden");
+    dom.btnHuDictionary?.classList.add("active");
+
+    if (dom.huDictFileInfo) {
+        const files = state.huDictionary.files;
+        dom.huDictFileInfo.textContent = files.length
+            ? `${files.join(", ")} (${state.huDictionary.entries.length})`
+            : t("huDict.noFilesShort");
+        dom.huDictFileInfo.title = state.huDictionary.directory || "";
+    }
+
+    if (!dom.huDictBody) return;
+
+    if (!state.huDictionary.entries.length) {
+        dom.huDictMatchBadge.textContent = "0";
+        dom.huDictBody.innerHTML = `<div class="hu-dict-empty">${escapeHtml(t("huDict.emptyDirectory", { dir: state.huDictionary.directory || "dictionaries/" }))}</div>`;
+        return;
+    }
+
+    const query = (dom.huDictSearch?.value || "").trim().toLowerCase();
+    let rows = [];
+    if (query) {
+        rows = state.huDictionary.entries.filter(
+            (item) =>
+                item.en.toLowerCase().includes(query) ||
+                item.hu.toLowerCase().includes(query) ||
+                item.domain.toLowerCase().includes(query) ||
+                item.note.toLowerCase().includes(query) ||
+                item.pos.toLowerCase().includes(query),
+        );
+    } else if (state.huDictShowAll) {
+        rows = state.huDictionary.entries;
+    } else {
+        rows = autoMatches;
+    }
+
+    if (dom.huDictMatchBadge) {
+        dom.huDictMatchBadge.textContent = String(rows.length);
+    }
+    if (dom.btnHuDictAll) {
+        dom.btnHuDictAll.classList.toggle(
+            "active",
+            state.huDictShowAll && !query,
+        );
+    }
+
+    if (!rows.length) {
+        dom.huDictBody.innerHTML = `<div class="hu-dict-empty">${escapeHtml(query ? t("huDict.noSearchResults") : t("huDict.noAutoMatches"))}</div>`;
+        return;
+    }
+
+    const rowsHtml = rows
+        .map(
+            (item) => `
+        <tr>
+            <td class="hu-dict-col-en">${escapeHtml(item.en)}</td>
+            <td class="hu-dict-col-pos">${item.pos ? `<span class="hu-dict-pos-badge">${escapeHtml(item.pos)}</span>` : ""}</td>
+            <td class="hu-dict-col-hu">
+                <button type="button" class="hu-dict-insert-btn" data-hu-text="${escapeHtml(item.hu)}" title="${escapeHtml(t("huDict.insertHint"))}">${escapeHtml(item.hu)}</button>
+            </td>
+            <td class="hu-dict-col-domain">${item.domain ? `<span class="hu-dict-domain-badge">${escapeHtml(item.domain)}</span>` : ""}</td>
+            <td class="hu-dict-col-note">${formatDictNoteHtml(item.note)}</td>
+        </tr>`,
+        )
+        .join("");
+
+    dom.huDictBody.innerHTML = `
+        <table class="hu-dict-table">
+            <thead>
+                <tr>
+                    <th>${escapeHtml(t("huDict.colEn"))}</th>
+                    <th>${escapeHtml(t("huDict.colPos"))}</th>
+                    <th>${escapeHtml(t("huDict.colHu"))}</th>
+                    <th>${escapeHtml(t("huDict.colDomain"))}</th>
+                    <th>${escapeHtml(t("huDict.colNote"))}</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+    `;
+
+    dom.huDictBody.querySelectorAll(".hu-dict-insert-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            insertHuDictTranslation(btn.dataset.huText || "");
+        });
+    });
+}
+
+async function updateHuDictionaryAvailability(file) {
+    if (!isHungarianTarget(file)) {
+        state.huDictOpen = false;
+        renderHuDictionaryPanel(null);
+        return;
+    }
+    await ensureHuDictionaryLoaded(false);
+    renderHuDictionaryPanel();
+}
+
+async function checkHuDictionaryUpdates(
+    customUrl = null,
+    feedbackEl = null,
+    silent = false,
+) {
+    const urlToUse =
+        customUrl !== null
+            ? customUrl
+            : dom.settingHuDictUpdateUrl?.value?.trim() ||
+              state.settings.hu_dict_update_url ||
+              "";
+
+    if (!urlToUse) {
+        if (!silent) {
+            const msg = t("huDict.missingUpdateUrl");
+            if (feedbackEl) {
+                feedbackEl.textContent = msg;
+                feedbackEl.classList.remove("hidden");
+            } else {
+                alert(msg);
+            }
+        }
+        return;
+    }
+
+    if (feedbackEl) {
+        feedbackEl.textContent = t("huDict.checkingUpdates");
+        feedbackEl.classList.remove("hidden");
+    }
+
+    try {
+        const res = await invoke("update_hu_dictionary", { url: urlToUse });
+        await ensureHuDictionaryLoaded(true);
+        renderHuDictionaryPanel();
+        if (feedbackEl) {
+            feedbackEl.textContent = res.message;
+            feedbackEl.classList.remove("hidden");
+        } else if (!silent) {
+            alert(res.message);
+        }
+    } catch (err) {
+        const errMsg = String(err);
+        if (feedbackEl) {
+            feedbackEl.textContent = errMsg;
+            feedbackEl.classList.remove("hidden");
+        } else if (!silent) {
+            alert(errMsg);
+        }
+    }
+}
+
+function initHuDictionaryEvents() {
+    dom.btnHuDictionary?.addEventListener("click", async () => {
+        state.huDictOpen = !state.huDictOpen;
+        if (state.huDictOpen) {
+            await ensureHuDictionaryLoaded(false);
+        }
+        renderHuDictionaryPanel();
+    });
+
+    dom.btnHuDictClose?.addEventListener("click", () => {
+        state.huDictOpen = false;
+        renderHuDictionaryPanel();
+    });
+
+    dom.huDictSearch?.addEventListener("input", () => {
+        renderHuDictionaryPanel();
+    });
+
+    dom.btnHuDictAll?.addEventListener("click", () => {
+        state.huDictShowAll = !state.huDictShowAll;
+        renderHuDictionaryPanel();
+    });
+
+    dom.btnHuDictReload?.addEventListener("click", async () => {
+        await ensureHuDictionaryLoaded(true);
+        renderHuDictionaryPanel();
+    });
+
+    dom.btnHuDictOpenDir?.addEventListener("click", async () => {
+        try {
+            await invoke("open_hu_dictionary_dir");
+        } catch (err) {
+            alert(String(err));
+        }
+    });
+
+    dom.btnHuDictUpdate?.addEventListener("click", () => {
+        void checkHuDictionaryUpdates(null, null, false);
+    });
+
+    dom.btnHuDictCheckNowSettings?.addEventListener("click", () => {
+        const url = dom.settingHuDictUpdateUrl?.value?.trim() || "";
+        void checkHuDictionaryUpdates(url, dom.huDictUpdateStatus, false);
     });
 }

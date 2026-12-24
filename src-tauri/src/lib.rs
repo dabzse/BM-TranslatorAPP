@@ -1,3 +1,4 @@
+pub mod hu_dictionary;
 pub mod integrations;
 pub mod models;
 pub mod parsers;
@@ -950,6 +951,40 @@ fn close_file(path: String, state: tauri::State<AppState>) -> Result<(), String>
 
 /// Get supported file extensions.
 #[tauri::command]
+fn load_hu_dictionary(app: tauri::AppHandle) -> Result<hu_dictionary::HuDictionaryStatus, String> {
+    let app_dir = get_app_data_dir(&app);
+    let config_dir = get_standard_data_dir(&app);
+    let active_dir = hu_dictionary::resolve_active_dictionary_dir(&app_dir, config_dir.as_deref());
+    Ok(hu_dictionary::load_from_dir(&active_dir))
+}
+
+#[tauri::command]
+fn open_hu_dictionary_dir(app: tauri::AppHandle) -> Result<String, String> {
+    let app_dir = get_app_data_dir(&app);
+    let config_dir = get_standard_data_dir(&app);
+    let active_dir = hu_dictionary::resolve_active_dictionary_dir(&app_dir, config_dir.as_deref());
+    hu_dictionary::open_directory_in_file_manager(&active_dir)?;
+    Ok(active_dir.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn update_hu_dictionary(
+    url: Option<String>,
+    app: tauri::AppHandle,
+) -> Result<hu_dictionary::HuDictionaryUpdateResult, String> {
+    let settings = get_app_settings(app.clone()).unwrap_or_default();
+    let target_url = url
+        .map(|u| u.trim().to_string())
+        .filter(|u| !u.is_empty())
+        .unwrap_or(settings.hu_dict_update_url);
+
+    let app_dir = get_app_data_dir(&app);
+    let config_dir = get_standard_data_dir(&app);
+    let active_dir = hu_dictionary::resolve_active_dictionary_dir(&app_dir, config_dir.as_deref());
+    hu_dictionary::update_from_url(&target_url, &active_dir)
+}
+
+#[tauri::command]
 fn get_supported_extensions() -> Vec<String> {
     vec![
         "json".to_string(),
@@ -1518,6 +1553,9 @@ pub fn run() {
             get_spellcheck_engines,
             add_to_user_dictionary,
             remove_from_user_dictionary,
+            load_hu_dictionary,
+            open_hu_dictionary_dir,
+            update_hu_dictionary,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TranslatorAPP");

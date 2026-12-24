@@ -260,5 +260,32 @@
         "properties": "Java Properties",
         "ts": "Qt Linguist (.ts)",
         "xml": "XML"
+    },
+    "huDict": {
+        "buttonLabel": "Dictionary",
+        "toggleTitle": "Hungarian dictionary & translation guidance",
+        "panelTitle": "Hungarian Dictionary",
+        "searchPlaceholder": "Search English, Hungarian, domain, or note…",
+        "showAll": "All",
+        "checkUpdatesNow": "Check for Updates Now",
+        "checkUpdatesShort": "Update",
+        "openFolder": "Open dictionaries folder",
+        "reload": "Reload dictionary",
+        "noFilesShort": "No CSV/TSV loaded",
+        "emptyDirectory": "No CSV/TSV dictionary files found in: {dir}",
+        "noAutoMatches": "No dictionary terms found in the current source text. Use the search box or click 'All'.",
+        "noSearchResults": "No matching entries found.",
+        "insertHint": "Click to insert into translation",
+        "colEn": "English",
+        "colPos": "POS",
+        "colHu": "Hungarian",
+        "colDomain": "Domain",
+        "colNote": "Note",
+        "updateSettingsTitle": "Hungarian Dictionary Updates",
+        "updateModeManual": "Manual",
+        "updateModeAuto": "Automatic (on startup)",
+        "updateUrlHelp": "Optional remote CSV/TSV URL. Downloaded file is saved as openscope-dict-eng-hun.csv in the dictionaries folder.",
+        "missingUpdateUrl": "Please enter a dictionary update URL first.",
+        "checkingUpdates": "Checking for dictionary updates…"
     }
 }
