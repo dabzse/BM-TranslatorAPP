@@ -8,7 +8,7 @@ TranslatorAPP is a lightweight, cross-platform translation editor built with **T
 
 ## Features
 
-- **9 Supported File Formats**:
+- **11 Supported File Formats**:
   - **GNU gettext PO / POT / MO** (`.po`, `.pot`, `.mo`) — Standard gettext message catalogs with context (`msgctxt`), plural forms (`msgid_plural` / `msgstr[0..N]`), flags (`fuzzy`), auto-populated headers, native `.po ↔ .mo` compilation/decompilation, and POT template merging
   - **JSON** (`.json`) — Hierarchical or flat key-value pairs (i18next, Chrome extensions, web apps)
   - **INI Config** (`.ini`) — Section-based configuration and localization files
@@ -18,6 +18,8 @@ TranslatorAPP is a lightweight, cross-platform translation editor built with **T
   - **Windows RC** (`.rc`) — Win32 resource scripts and string tables
   - **.NET RESX** (`.resx`) — XML-based .NET localization resources
   - **Java Properties** (`.properties`) — Key-value properties files
+  - **Qt Linguist** (`.ts`) — Bilingual Qt XML translation files with contexts, locations, comments, plurals (`numerusform`), and `unfinished` status handling
+  - **XML** (`.xml`) — Android `strings.xml` (`<string>`, `<plurals>`, `<string-array>`, `translatable="false"`) and generic XML with CDATA and round-trip preservation
 - **Crowdin & Weblate Integration**:
   - Dedicated multi-project **Crowdin** (API v2) and **Weblate** (REST API) tabs with `+` expandable slots and connection testing
   - Remote file/language listing, **Pull** (download & open), and **Push** (upload current file)
@@ -35,6 +37,8 @@ TranslatorAPP is a lightweight, cross-platform translation editor built with **T
   - **Plural Forms Editor**: Displays `msgid_plural` and dedicated plural tabs (`[0] Singular`, `[1] Plural`, etc.) driven by the catalog's `Plural-Forms` header
   - **Update from POT (`File → Update from POT…`)**: Merges updated `.pot` templates into an open `.po` catalog while preserving existing translations and keeping removed translated strings as obsolete entries
   - **Live Quality Checks (QA)**: Real-time validation for missing placeholders (`%s`, `%d`, `%1$s`, `{0}`, `{name}`, `{{var}}`), HTML/XML tags, and leading/trailing newline (`\n`) mismatches in the Knowledge sidebar
+  - **Comments, Context & Source Locations**: Displays translator/extracted comments, contexts (`msgctxt`, Qt `<context>`, INI sections), and source file/line references directly below the source text, in the Knowledge sidebar, and with `💬` indicators in the entry list
+  - **External Hungarian CSV/TSV Dictionary (`dictionaries/`)**: Automatically activates for Hungarian target files (`hu*`) with a collapsible bottom drawer, automatic source-text term extraction (stripping mnemonic `&` accelerators), live search, one-click translation insertion, and manual/automatic remote updates
   - **Find & Replace in Translations (`Ctrl+H`)**: Replace text in the active entry or across all target strings (with case-sensitivity toggle)
   - Filter by **Untranslated**, **Translated**, **Fuzzy**, and **Reviewed**
   - Instant full-text search across keys, source strings, and translations (`Ctrl+F`)

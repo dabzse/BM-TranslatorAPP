@@ -8,7 +8,7 @@ A TranslatorAPP egy pehelysúlyú, platformfüggetlen asztali fordításszerkesz
 
 ## Főbb funkciók
 
-- **9 fájlformátum támogatása**:
+- **11 fájlformátum támogatása**:
   - **GNU gettext PO / POT / MO** (`.po`, `.pot`, `.mo`) — Szabványos gettext üzenetkatalógusok kontextus (`msgctxt`), többes számú alakok (`msgid_plural` / `msgstr[0..N]`), állapotjelzők (`fuzzy`), automatikus fejléc-kitöltés, valamint natív `.po ↔ .mo` fordítás/visszafejtés és POT sablon-összefésülés támogatásával
   - **JSON** (`.json`) — Hierarchikus és lapos kulcs-érték párok (i18next, Chrome kiegészítők, webes alkalmazások)
   - **INI Config** (`.ini`) — Szekció-alapú konfigurációs és lokalizációs fájlok
@@ -18,6 +18,8 @@ A TranslatorAPP egy pehelysúlyú, platformfüggetlen asztali fordításszerkesz
   - **Windows RC** (`.rc`) — Win32 erőforrás-szkriptek és string táblák
   - **.NET RESX** (`.resx`) — XML-alapú .NET lokalizációs erőforrások
   - **Java Properties** (`.properties`) — Kulcs-érték tulajdonságfájlok
+  - **Qt Linguist** (`.ts`) — Kétnyelvű Qt XML fordítási fájlok kontextussal, helyhivatkozásokkal, kommentekkel, többes számú alakokkal (`numerusform`) és `unfinished` állapotkezeléssel
+  - **XML** (`.xml`) — Android `strings.xml` (`<string>`, `<plurals>`, `<string-array>`, `translatable="false"`) és általános XML-fájlok CDATA- és szerkezetmegőrzéssel
 - **Crowdin és Weblate integráció**:
   - Külön többprojektes **Crowdin** (API v2) és **Weblate** (REST API) fülek, `+` gombbal bővíthető listával és kapcsolat-teszteléssel
   - Távoli fájlok/nyelvek listázása, letöltése és megnyitása (**Pull**), illetve feltöltése (**Push**)
@@ -35,6 +37,8 @@ A TranslatorAPP egy pehelysúlyú, platformfüggetlen asztali fordításszerkesz
   - **Többes számú alakok szerkesztője**: `msgid_plural` megjelenítése és külön fülek (`[0] Egyes szám`, `[1] Többes szám`, stb.) a `msgstr[0..N]` alakokhoz a `Plural-Forms` fejléc alapján
   - **Frissítés POT sablonból (`Fájl → Frissítés POT sablonból…`)**: Meglévő `.po` fordítások összefésülése új `.pot` sablonnal az elkészült fordítások megtartásával (a törölt, de már lefordított sorokat elavultként megőrzi)
   - **Élő minőségellenőrzés (QA)**: Valós idejű ellenőrzés hiányzó helyőrzőkre (`%s`, `%d`, `%1$s`, `{0}`, `{name}`, `{{var}}`), HTML/XML címkékre és kezdő/záró sortörés (`\n`) eltérésekre a Tudásbázis panelen
+  - **Kommentek, kontextus és forráshelyek**: A fordítói és kinyert megjegyzések, kontextusok (`msgctxt`, Qt `<context>`, INI szekciók), valamint forrásfájl-/sorszámhivatkozások megjelenítése a forrásszöveg alatt, a Tudásbázis oldalsávban és `💬` jelölővel a bejegyzéslistában
+  - **Külső magyar CSV/TSV szótár (`dictionaries/`)**: Magyar célnyelvű fájloknál (`hu*`) automatikusan aktiválódó, összecsukható alsó panel automatikus kifejezéskinyeréssel (gyorsbillentyűs `&` jelek figyelmen kívül hagyásával), élő keresővel, egykattintásos beszúrással és kézi/automatikus távoli frissítéssel
   - **Keresés és csere a fordításokban (`Ctrl+H`)**: Cserélés az aktuális bejegyzésben vagy az egész fájl összes célnyelvi szövegében (kis- és nagybetű-érzékenységgel)
   - Szűrés állapot szerint: **Lefordítatlan**, **Lefordított**, **Bizonytalan (Fuzzy)** és **Ellenőrzött**
   - Azonnali teljes szöveges keresés kulcsok, forrásszövegek és fordítások között (`Ctrl+F`)
