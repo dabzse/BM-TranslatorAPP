@@ -178,7 +178,10 @@
         "markFuzzy": "Megjelölés bizonytalanként",
         "prevEntry": "Előző bejegyzés",
         "nextEntry": "Következő bejegyzés",
-        "entryListAria": "Fordítási bejegyzések"
+        "entryListAria": "Fordítási bejegyzések",
+        "entryContext": "Kontextus",
+        "entryLocation": "Hely",
+        "entryComment": "Megjegyzések"
     },
     "knowledge": {
         "title": "Fordítási tudásbázis",
@@ -192,6 +195,7 @@
         "spellcheckHeading": "Helyesírás",
         "spellcheckOk": "Nincs helyesírási hiba a szövegben",
         "qaHeading": "Minőségellenőrzés (QA)",
+        "notesHeading": "Megjegyzések és kontextus",
         "qaOk": "Helyőrzők és formázás rendben",
         "spellcheckErrors": "{count} elírás található",
         "addToDict": "Szótárhoz adás",

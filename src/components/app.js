@@ -410,6 +410,7 @@ const dom = {
     pluralSourceBox: $("plural-source-box"),
     pluralSourceText: $("plural-source-text"),
     pluralTabsBar: $("plural-tabs-bar"),
+    sourceNotesBox: $("source-notes-box"),
     targetEditor: $("target-editor"),
     sourceLang: $("source-lang"),
     targetLang: $("target-lang"),
@@ -422,6 +423,8 @@ const dom = {
     btnCloseKnowledge: $("btn-close-knowledge"),
     knowledgeCount: $("knowledge-count"),
     suggestionsList: $("suggestions-list"),
+    notesSidebarCard: $("notes-sidebar-card"),
+    notesSidebarBody: $("notes-sidebar-body"),
     qaSidebarCard: $("qa-sidebar-card"),
     qaSidebarCount: $("qa-sidebar-count"),
     qaSidebarBody: $("qa-sidebar-body"),
@@ -440,6 +443,7 @@ const dom = {
     // Tabbed layout view
     fileTabs: $("file-tabs"),
     tabSourceText: $("tab-source-text"),
+    tabSourceNotesBox: $("tab-source-notes-box"),
     tabTargetEditor: $("tab-target-editor"),
     tabEntryCounter: $("tab-entry-counter"),
     tabPrevEntry: $("tab-prev-entry"),
@@ -784,6 +788,7 @@ async function closeCurrentFile() {
     if (dom.menuItemReplace) dom.menuItemReplace.disabled = true;
     dom.pluralSourceBox?.classList.add("hidden");
     dom.pluralTabsBar?.classList.add("hidden");
+    renderEntryNotes(null);
     dom.currentFileName.textContent = t("titlebar.noFile");
     dom.currentFileName.title = "";
     if (dom.targetFileContainer) {
@@ -962,9 +967,59 @@ function selectEntry(entryId) {
     }
 
     // Refresh translation knowledge, QA & spellcheck for the selected entry
+    renderEntryNotes(entry);
     updateKnowledgeSuggestions(entry);
     runQaValidation(entry, initialTarget);
     void triggerSpellCheck(initialTarget);
+}
+
+/**
+ * Renders entry metadata (context, source location, and translator/extracted comments)
+ * into the source panels and the knowledge sidebar card.
+ *
+ * @param {object|null} entry - The selected translation entry, or null to clear
+ */
+function renderEntryNotes(entry) {
+    const containers = [
+        { el: dom.sourceNotesBox, wrapper: dom.sourceNotesBox },
+        { el: dom.tabSourceNotesBox, wrapper: dom.tabSourceNotesBox },
+        { el: dom.notesSidebarBody, wrapper: dom.notesSidebarCard },
+    ];
+
+    const hasContext = Boolean(entry?.context && entry.context.trim());
+    const hasLocation = Boolean(entry?.location && entry.location.trim());
+    const hasComment = Boolean(entry?.comment && entry.comment.trim());
+
+    if (!entry || (!hasContext && !hasLocation && !hasComment)) {
+        for (const { el, wrapper } of containers) {
+            if (el) el.innerHTML = "";
+            wrapper?.classList.add("hidden");
+        }
+        return;
+    }
+
+    const parts = [];
+    if (hasContext) {
+        parts.push(
+            `<div class="entry-note-row"><span class="entry-note-label">${escapeHtml(t("editor.entryContext"))}:</span> <span class="entry-note-badge">${escapeHtml(entry.context.trim())}</span></div>`,
+        );
+    }
+    if (hasLocation) {
+        parts.push(
+            `<div class="entry-note-row"><span class="entry-note-label">${escapeHtml(t("editor.entryLocation"))}:</span> <span class="entry-note-mono">${escapeHtml(entry.location.trim())}</span></div>`,
+        );
+    }
+    if (hasComment) {
+        parts.push(
+            `<div class="entry-note-row entry-note-comment-row"><span class="entry-note-label">${escapeHtml(t("editor.entryComment"))}:</span><div class="entry-note-comment">${escapeHtml(entry.comment.trim())}</div></div>`,
+        );
+    }
+
+    const html = parts.join("");
+    for (const { el, wrapper } of containers) {
+        if (el) el.innerHTML = html;
+        wrapper?.classList.remove("hidden");
+    }
 }
 
 /**
@@ -1108,10 +1163,18 @@ function renderEntryList() {
         el.setAttribute("role", "option");
         el.setAttribute("tabindex", "0");
 
+        const hasComment = Boolean(entry.comment && entry.comment.trim());
+        const commentBadge = hasComment
+            ? `<span class="entry-comment-badge" title="${escapeHtml(entry.comment.trim())}">💬</span>`
+            : "";
+
         el.innerHTML = `
             <div class="entry-status-dot ${entry.status}"></div>
             <div class="entry-info">
-                <div class="entry-key">${escapeHtml(entry.key)}</div>
+                <div class="entry-key-row">
+                    <div class="entry-key">${escapeHtml(entry.key)}</div>
+                    ${commentBadge}
+                </div>
                 <div class="entry-preview">${escapeHtml(truncate(entry.source, 80))}</div>
             </div>
         `;

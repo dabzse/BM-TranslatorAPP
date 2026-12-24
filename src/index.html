@@ -393,6 +393,7 @@
                                         <span class="plural-source-label">msgid_plural:</span>
                                         <pre id="plural-source-text" class="editor-text"></pre>
                                     </div>
+                                    <div id="source-notes-box" class="entry-notes-box hidden"></div>
                                 </div>
                             </div>
 
@@ -516,6 +517,17 @@
                                 </button>
                             </div>
                             <div class="knowledge-body">
+                                <!-- Entry Comments, Context & Location Card -->
+                                <div id="notes-sidebar-card" class="spellcheck-sidebar-card notes-sidebar-card hidden">
+                                    <div class="spellcheck-sidebar-header">
+                                        <div class="spellcheck-sidebar-title">
+                                            <span>💬</span>
+                                            <span data-i18n="knowledge.notesHeading">Comments &amp; Context</span>
+                                        </div>
+                                    </div>
+                                    <div id="notes-sidebar-body" class="spellcheck-sidebar-body"></div>
+                                </div>
+
                                 <!-- QA / Placeholder & Format Validator Card -->
                                 <div id="qa-sidebar-card" class="spellcheck-sidebar-card">
                                     <div class="spellcheck-sidebar-header">
@@ -608,6 +620,7 @@
                                             id="tab-source-text"
                                             class="editor-text"
                                         ></pre>
+                                        <div id="tab-source-notes-box" class="entry-notes-box hidden"></div>
                                     </div>
                                 </div>
                                 <div class="tab-target-panel">

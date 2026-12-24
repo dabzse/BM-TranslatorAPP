@@ -128,15 +128,17 @@ impl TsParser {
         entry.context = context_name.map(|s| s.to_string()).filter(|s| !s.is_empty());
         entry.location = Self::extract_locations(msg_block);
 
-        // Combine <comment> and <extracomment> if present
-        let comment = Self::extract_tag_inner(msg_block, "comment").filter(|s| !s.trim().is_empty());
-        let extracomment =
-            Self::extract_tag_inner(msg_block, "extracomment").filter(|s| !s.trim().is_empty());
-        entry.comment = match (comment, extracomment) {
-            (Some(c), Some(ec)) => Some(format!("{} | {}", c.trim(), ec.trim())),
-            (Some(c), None) => Some(c.trim().to_string()),
-            (None, Some(ec)) => Some(ec.trim().to_string()),
-            (None, None) => None,
+        // Combine <comment>, <extracomment>, and <translatorcomment> if present
+        let comment_parts: Vec<String> = ["comment", "extracomment", "translatorcomment"]
+            .iter()
+            .filter_map(|tag| Self::extract_tag_inner(msg_block, tag))
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+        entry.comment = if comment_parts.is_empty() {
+            None
+        } else {
+            Some(comment_parts.join("\n"))
         };
 
         let trans_re = Regex::new(r#"(?is)<translation\b([^>]*)>(.*?)</translation>"#).ok()?;

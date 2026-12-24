@@ -189,7 +189,10 @@
         "markFuzzy": "Mark as fuzzy",
         "prevEntry": "Previous entry",
         "nextEntry": "Next entry",
-        "entryListAria": "Translation entries"
+        "entryListAria": "Translation entries",
+        "entryContext": "Context",
+        "entryLocation": "Location",
+        "entryComment": "Comments"
     },
     "knowledge": {
         "title": "Translation Knowledge",
@@ -204,6 +207,7 @@
         "spellcheckHeading": "Spell Check",
         "spellcheckOk": "No spelling errors in text",
         "qaHeading": "Quality Checks (QA)",
+        "notesHeading": "Comments & Context",
         "qaOk": "Placeholders and formatting look good",
         "spellcheckErrors": "{count} spelling mistake(s) found",
         "addToDict": "Add to Dictionary",
