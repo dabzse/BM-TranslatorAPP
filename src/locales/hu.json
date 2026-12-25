@@ -47,6 +47,8 @@
         "appearance": "Megjelenés",
         "language": "Kezelőfelület nyelve",
         "languageHelp": "Válassza ki az alkalmazás megjelenítési nyelvét",
+        "openLocalesDir": "📁 locales",
+        "openLocalesDirHelp": "Új felületi nyelv hozzáadásához fordítsd le az en.json fájlt a locales mappában (pl. de.json névre), majd nyisd meg újra a Beállításokat.",
         "defaultSourceLang": "Alapértelmezett forrásnyelv",
         "defaultSourceLangHelp": "A forrásdokumentumok nyelve (pl. en, es, de)",
         "defaultTargetLang": "Alapértelmezett célnyelv",

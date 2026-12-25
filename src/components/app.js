@@ -496,6 +496,7 @@ const dom = {
     btnToggleKeyVisibility: $("btn-toggle-key-visibility"),
     settingsFeedback: $("settings-feedback"),
     settingLang: $("setting-lang"),
+    btnOpenLocalesDir: $("btn-open-locales-dir"),
     settingDefaultSourceLang: $("setting-default-source-lang"),
     settingDefaultTargetLang: $("setting-default-target-lang"),
     settingRecentMax: $("setting-recent-max"),
@@ -5367,6 +5368,15 @@ function initHuDictionaryEvents() {
     dom.btnHuDictCheckNowSettings?.addEventListener("click", () => {
         const url = dom.settingHuDictUpdateUrl?.value?.trim() || "";
         void checkHuDictionaryUpdates(url, dom.huDictUpdateStatus, false);
+    });
+
+    dom.btnOpenLocalesDir?.addEventListener("click", async () => {
+        try {
+            await invoke("open_locales_dir");
+            await populateSettingsLanguages();
+        } catch (err) {
+            alert(String(err));
+        }
     });
 
     dom.btnBrowseTmDir?.addEventListener("click", async () => {

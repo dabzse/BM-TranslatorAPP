@@ -867,10 +867,14 @@
                         <div class="form-group">
                             <label for="setting-lang" class="form-label" data-i18n="settings.language">Interface Language</label>
                             <p class="form-help" data-i18n="settings.languageHelp">Select the display language for the application</p>
-                            <select id="setting-lang" class="form-select">
-                                <option value="hu">Magyar</option>
-                                <option value="en">English</option>
-                            </select>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <select id="setting-lang" class="form-select">
+                                    <option value="hu">Magyar</option>
+                                    <option value="en">English</option>
+                                </select>
+                                <button type="button" id="btn-open-locales-dir" class="btn-secondary" style="white-space: nowrap;" data-i18n="settings.openLocalesDir">📁 locales</button>
+                            </div>
+                            <p class="form-help" data-i18n="settings.openLocalesDirHelp">To add another UI language, translate en.json in the locales folder (e.g. de.json) and reopen Settings.</p>
                         </div>
                         <div class="form-group">
                             <label for="setting-default-source-lang" class="form-label" data-i18n="settings.defaultSourceLang">Default Source Language</label>

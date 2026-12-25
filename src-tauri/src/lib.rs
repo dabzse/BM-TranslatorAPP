@@ -1339,7 +1339,16 @@ fn get_available_locales(app: tauri::AppHandle) -> Result<Vec<LocaleInfo>, Strin
 /// Load the JSON dictionary for a given locale code.
 #[tauri::command]
 fn load_locale_json(code: String, app: tauri::AppHandle) -> Result<String, String> {
-    // 1. Check user custom config locales
+    // 1. Check portable / app-adjacent locales directory first
+    let app_dir = get_app_data_dir(&app);
+    let portable_path = app_dir.join("locales").join(format!("{}.json", code));
+    if portable_path.exists() {
+        if let Ok(content) = std::fs::read_to_string(&portable_path) {
+            return Ok(content);
+        }
+    }
+
+    // 2. Check user custom config locales
     if let Ok(config_dir) = app.path().app_config_dir() {
         let custom_path = config_dir.join("locales").join(format!("{}.json", code));
         if custom_path.exists() {
@@ -1349,7 +1358,7 @@ fn load_locale_json(code: String, app: tauri::AppHandle) -> Result<String, Strin
         }
     }
 
-    // 2. Check local dev/resource path
+    // 3. Check local dev/resource path
     let possible_paths = [
         std::path::PathBuf::from(format!("src/locales/{}.json", code)),
         std::path::PathBuf::from(format!("../src/locales/{}.json", code)),
@@ -1363,11 +1372,29 @@ fn load_locale_json(code: String, app: tauri::AppHandle) -> Result<String, Strin
         }
     }
 
-    // 3. Fallback to embedded translations so the standalone executable always works
+    // 4. Fallback to embedded translations so the standalone executable always works
     match code.as_str() {
         "hu" => Ok(include_str!("../../src/locales/hu.json").to_string()),
         _ => Ok(include_str!("../../src/locales/en.json").to_string()),
     }
+}
+
+/// Ensures the external `locales/` directory exists next to the app,
+/// seeds `en.json` as a translation template if missing, and opens it.
+#[tauri::command]
+fn open_locales_dir(app: tauri::AppHandle) -> Result<String, String> {
+    let app_dir = get_app_data_dir(&app);
+    let locales_dir = app_dir.join("locales");
+    if !locales_dir.exists() {
+        std::fs::create_dir_all(&locales_dir)
+            .map_err(|e| format!("Failed to create locales directory: {}", e))?;
+    }
+    let template_en = locales_dir.join("en.json");
+    if !template_en.exists() {
+        let _ = std::fs::write(&template_en, include_str!("../../src/locales/en.json"));
+    }
+    hu_dictionary::open_directory_in_file_manager(&locales_dir)?;
+    Ok(locales_dir.to_string_lossy().to_string())
 }
 
 #[cfg(target_os = "linux")]
@@ -1598,6 +1625,7 @@ pub fn run() {
             set_window_bounds,
             get_available_locales,
             load_locale_json,
+            open_locales_dir,
             compile_mo_file,
             set_file_languages,
             rename_target_file,

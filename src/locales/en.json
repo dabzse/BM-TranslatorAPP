@@ -47,6 +47,8 @@
         "appearance": "Appearance",
         "language": "Interface Language",
         "languageHelp": "Select the display language for the application",
+        "openLocalesDir": "📁 locales",
+        "openLocalesDirHelp": "To add another UI language, translate en.json in the locales folder (e.g. de.json) and reopen Settings.",
         "defaultSourceLang": "Default Source Language",
         "defaultSourceLangHelp": "The language of source documents (e.g. en, es, de)",
         "defaultTargetLang": "Default Target Language",
