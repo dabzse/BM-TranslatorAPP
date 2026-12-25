@@ -48,6 +48,7 @@ A TranslatorAPP egy pehelysúlyú, platformfüggetlen asztali fordításszerkesz
 - **Többnyelvű felhasználói felület (i18n)**:
   - Beépített angol (EN) és magyar (HU) felület
   - Menet közben váltható az eszköztárról, automatikusan mentve a helyi tárhelybe (`localStorage`)
+  - Külső felületi fordítások támogatása az alkalmazás melletti `locales/` mappából (a *Beállítások → Általános → 📁 locales* gomb létrehozza/frissíti az `en.template.json` sablont)
 - **Natív asztali élmény**:
   - Minimális memóriahasználat és villámgyors indulás a Tauri v2-nek és a rendszer Webview-jának köszönhetően
   - Fájlok megnyitása egyszerű fogd-és-vidd (drag & drop) módszerrel

@@ -1234,6 +1234,44 @@ fn set_window_bounds(bounds: WindowBounds, window: tauri::WebviewWindow) -> Resu
     Ok(())
 }
 
+fn locale_display_name(code: &str) -> String {
+    match code.to_lowercase().replace('-', "_").as_str() {
+        "hu" => "Magyar".to_string(),
+        "en" => "English".to_string(),
+        "de" => "Deutsch".to_string(),
+        "fr" => "Français".to_string(),
+        "es" => "Español".to_string(),
+        "it" => "Italiano".to_string(),
+        "pt" => "Português".to_string(),
+        "pt_br" => "Português (Brasil)".to_string(),
+        "pl" => "Polski".to_string(),
+        "cs" => "Čeština".to_string(),
+        "sk" => "Slovenčina".to_string(),
+        "ro" => "Română".to_string(),
+        "ru" => "Русский".to_string(),
+        "uk" => "Українська".to_string(),
+        "nl" => "Nederlands".to_string(),
+        "tr" => "Türkçe".to_string(),
+        "sr" => "Srpski".to_string(),
+        "hr" => "Hrvatski".to_string(),
+        "sl" => "Slovenščina".to_string(),
+        "bg" => "Български".to_string(),
+        "el" => "Ελληνικά".to_string(),
+        "sv" => "Svenska".to_string(),
+        "da" => "Dansk".to_string(),
+        "fi" => "Suomi".to_string(),
+        "no" | "nb" => "Norsk".to_string(),
+        "ja" => "日本語".to_string(),
+        "ko" => "한국어".to_string(),
+        "zh" => "中文".to_string(),
+        "zh_cn" => "简体中文".to_string(),
+        "zh_tw" => "繁體中文".to_string(),
+        "ar" => "العربية".to_string(),
+        "he" => "עברית".to_string(),
+        _ => code.to_uppercase(),
+    }
+}
+
 /// Get available UI translation locales (scans config/locales and app resources).
 #[tauri::command]
 fn get_available_locales(app: tauri::AppHandle) -> Result<Vec<LocaleInfo>, String> {
@@ -1255,22 +1293,18 @@ fn get_available_locales(app: tauri::AppHandle) -> Result<Vec<LocaleInfo>, Strin
                     let path = entry.path();
                     if path.extension().and_then(|s| s.to_str()) == Some("json") {
                         if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
+                            if stem.ends_with(".template") {
+                                continue;
+                            }
                             let code = stem.to_string();
-                            let name = match code.as_str() {
-                                "hu" => "Magyar".to_string(),
-                                "en" => "English".to_string(),
-                                "de" => "Deutsch".to_string(),
-                                "fr" => "Français".to_string(),
-                                "es" => "Español".to_string(),
-                                "it" => "Italiano".to_string(),
-                                _ => code.to_uppercase(),
-                            };
-                            locales.push(LocaleInfo {
-                                code: code.clone(),
-                                name,
-                                is_custom: true,
-                            });
-                            found_codes.insert(code);
+                            if !found_codes.contains(&code) {
+                                locales.push(LocaleInfo {
+                                    code: code.clone(),
+                                    name: locale_display_name(&code),
+                                    is_custom: true,
+                                });
+                                found_codes.insert(code);
+                            }
                         }
                     }
                 }
@@ -1291,20 +1325,14 @@ fn get_available_locales(app: tauri::AppHandle) -> Result<Vec<LocaleInfo>, Strin
                     let path = entry.path();
                     if path.extension().and_then(|s| s.to_str()) == Some("json") {
                         if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
+                            if stem.ends_with(".template") {
+                                continue;
+                            }
                             let code = stem.to_string();
                             if !found_codes.contains(&code) {
-                                let name = match code.as_str() {
-                                    "hu" => "Magyar".to_string(),
-                                    "en" => "English".to_string(),
-                                    "de" => "Deutsch".to_string(),
-                                    "fr" => "Français".to_string(),
-                                    "es" => "Español".to_string(),
-                                    "it" => "Italiano".to_string(),
-                                    _ => code.to_uppercase(),
-                                };
                                 locales.push(LocaleInfo {
                                     code: code.clone(),
-                                    name,
+                                    name: locale_display_name(&code),
                                     is_custom: false,
                                 });
                                 found_codes.insert(code);
@@ -1380,7 +1408,8 @@ fn load_locale_json(code: String, app: tauri::AppHandle) -> Result<String, Strin
 }
 
 /// Ensures the external `locales/` directory exists next to the app,
-/// seeds `en.json` as a translation template if missing, and opens it.
+/// writes/refreshes `en.template.json` as an up-to-date translation template
+/// (so it never shadows the embedded `en.json`), and opens the folder.
 #[tauri::command]
 fn open_locales_dir(app: tauri::AppHandle) -> Result<String, String> {
     let app_dir = get_app_data_dir(&app);
@@ -1389,10 +1418,8 @@ fn open_locales_dir(app: tauri::AppHandle) -> Result<String, String> {
         std::fs::create_dir_all(&locales_dir)
             .map_err(|e| format!("Failed to create locales directory: {}", e))?;
     }
-    let template_en = locales_dir.join("en.json");
-    if !template_en.exists() {
-        let _ = std::fs::write(&template_en, include_str!("../../src/locales/en.json"));
-    }
+    let template_en = locales_dir.join("en.template.json");
+    let _ = std::fs::write(&template_en, include_str!("../../src/locales/en.json"));
     hu_dictionary::open_directory_in_file_manager(&locales_dir)?;
     Ok(locales_dir.to_string_lossy().to_string())
 }

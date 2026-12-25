@@ -48,7 +48,7 @@
         "language": "Interface Language",
         "languageHelp": "Select the display language for the application",
         "openLocalesDir": "📁 locales",
-        "openLocalesDirHelp": "To add another UI language, translate en.json in the locales folder (e.g. de.json) and reopen Settings.",
+        "openLocalesDirHelp": "To add another UI language, copy en.template.json in the locales folder to e.g. de.json, translate it, and reopen Settings.",
         "defaultSourceLang": "Default Source Language",
         "defaultSourceLangHelp": "The language of source documents (e.g. en, es, de)",
         "defaultTargetLang": "Default Target Language",
@@ -252,17 +252,25 @@
         "replaceAll": "Replace All"
     },
     "formats": {
-        "json": "JSON",
         "po": "PO/Gettext",
+        "json": "JSON",
+        "ini": "INI Configuration",
         "markdown": "Markdown",
         "rst": "reStructuredText",
         "asciidoc": "AsciiDoc",
-        "ini": "INI Configuration",
         "rc": "Windows Resource (.rc)",
         "resx": ".NET RESX",
         "properties": "Java Properties",
         "ts": "Qt Linguist (.ts)",
         "xml": "XML"
+    },
+    "actions": {
+        "browse": "Browse",
+        "discard": "Discard",
+        "cancel": "Cancel",
+        "apply": "Apply",
+        "close": "Close",
+        "save": "Save"
     },
     "huDict": {
         "buttonLabel": "Dictionary",

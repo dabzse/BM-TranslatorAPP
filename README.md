@@ -48,6 +48,7 @@ TranslatorAPP is a lightweight, cross-platform translation editor built with **T
 - **Interface Localization (i18n)**:
   - English (EN) and Hungarian (Magyar / HU) built-in
   - Switchable on the fly from the toolbar, persisted to local storage
+  - External custom UI translations supported via the app-adjacent `locales/` folder (use **Settings → General → 📁 locales** to export an up-to-date `en.template.json` template)
 - **Cross-Platform Desktop Native**:
   - Tiny binary size and minimal RAM footprint powered by Tauri v2 and system WebViews
   - Drag-and-drop file loading
