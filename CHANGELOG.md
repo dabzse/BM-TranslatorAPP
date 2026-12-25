@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **BM-TranslatorAPP** will be documented in this file.
+All notable changes to **BM::TranslatorApp** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial public release of **BM-TranslatorAPP** (Tauri v2, Rust, Vanilla HTML/CSS/JavaScript).
+- Initial public release of **BM::TranslatorApp** (Tauri v2, Rust, Vanilla HTML/CSS/JavaScript).
 - Built-in support for 9 translation formats (PO/POT/MO, JSON, INI, Markdown, RST, AsciiDoc, Windows RC, .NET RESX, Java Properties) with standalone Rust `.po ↔ .mo` compilation/decompilation and POT merging.
 - Three layout modes (Side-by-Side, Catalog Grid, Tab View), live QA checks, plural forms editor, spellchecking (Hunspell/Aspell/LanguageTool), Crowdin/Weblate integration, and EN/HU interface localization.
 - GitHub Actions CI and multi-platform release workflows (Linux, Windows, macOS).

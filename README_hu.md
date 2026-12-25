@@ -1,8 +1,8 @@
-# TranslatorAPP — Fordításszerkesztő
+# BM::TranslatorAPP — Fordításszerkesztő
 
 [English](README.md) • [Magyar](README_hu.md)
 
-A TranslatorAPP egy pehelysúlyú, platformfüggetlen asztali fordításszerkesztő alkalmazás, amely **Tauri v2**, **Rust** és **natív webes technológiák** (HTML5, CSS3, JavaScript ES modulok) alapjaira épül. Kifejezetten szoftverfejlesztők, technikai írók és lokalizációs szakemberek számára készült, akik gyors, zavaró tényezőktől mentes felületet keresnek szoftveres kulcsok, dokumentációk és gettext katalógusok fordításához.
+A BM::TranslatorAPP egy pehelysúlyú, platformfüggetlen asztali fordításszerkesztő alkalmazás, amely **Tauri v2**, **Rust** és **natív webes technológiák** (HTML5, CSS3, JavaScript ES modulok) alapjaira épül. Kifejezetten szoftverfejlesztők, technikai írók és lokalizációs szakemberek számára készült, akik gyors, zavaró tényezőktől mentes felületet keresnek szoftveres kulcsok, dokumentációk és gettext katalógusok fordításához.
 
 ---
 
@@ -58,7 +58,7 @@ A TranslatorAPP egy pehelysúlyú, platformfüggetlen asztali fordításszerkesz
 
 ## Gettext (`.po`, `.mo`, `.pot`) működés Poedit és külső eszközök nélkül
 
-A TranslatorAPP **saját, tiszta Rust nyelven megírt bináris gettext fordítót és visszafejtőt** (`MoCompiler`) tartalmaz, így **nincs szükség** sem a Poeditre, sem külső GNU `gettext` parancssori programokra (`msgfmt`, `msgunfmt`, `msginit`, `msgmerge`):
+A BM::TranslatorAPP **saját, tiszta Rust nyelven megírt bináris gettext fordítót és visszafejtőt** (`MoCompiler`) tartalmaz, így **nincs szükség** sem a Poeditre, sem külső GNU `gettext` parancssori programokra (`msgfmt`, `msgunfmt`, `msginit`, `msgmerge`):
 
 1. **`.po → .mo` (Bináris fordítás)**:
    - Mentéskor (`Ctrl+S`) automatikusan elkészül a `.po` fájl mellett az azonos nevű bináris `.mo` katalógus (a *Beállítások → Általános* fülön ki/bekapcsolható), vagy bármikor kézileg is futtatható a **Fájl → MO fájl fordítása…** menüponttal.
@@ -67,14 +67,14 @@ A TranslatorAPP **saját, tiszta Rust nyelven megírt bináris gettext fordító
    - Bármely szabványos (little-endian és big-endian) bináris `.mo` fájl közvetlenül megnyitható (`Ctrl+O` vagy behúzással).
    - Az alkalmazás memóriában visszafejti a teljes katalógust (fejlécet, kontextusokat, egyes és többes számú szövegeket), a kimeneti célfájlt pedig automatikusan `.po` kiterjesztésre állítja, így szerkesztés után azonnal szabványos `.po` forrásként menthető.
 3. **`.pot → .po` (Sablonból új fordítás és meglévő frissítése)**:
-   - **Új fordítás indítása `.pot` sablonból**: `.pot` fájl megnyitásakor az eredeti sablon védett marad, a TranslatorAPP pedig automatikusan felajánlja a kiválasztott célnyelvű `.po` célfájlt (pl. `hu.po`, amely az eszköztáron át is nevezhető), és mentéskor kitölti a szabványos PO fejlécet (`Last-Translator`, `Language-Team`, `Language`, `PO-Revision-Date`, `X-Generator`).
+   - **Új fordítás indítása `.pot` sablonból**: `.pot` fájl megnyitásakor az eredeti sablon védett marad, a BM::TranslatorAPP pedig automatikusan felajánlja a kiválasztott célnyelvű `.po` célfájlt (pl. `hu.po`, amely az eszköztáron át is nevezhető), és mentéskor kitölti a szabványos PO fejlécet (`Last-Translator`, `Language-Team`, `Language`, `PO-Revision-Date`, `X-Generator`).
    - **Meglévő `.po` frissítése új `.pot` sablonból**: A **Fájl → Frissítés POT sablonból…** menüponttal külső `msgmerge` nélkül összefésülhető az új sablon a megnyitott fordítással.
 
 ---
 
 ## Előfeltételek
 
-A TranslatorAPP futtatásához és fordításához a következő eszközökre van szükség:
+A BM::TranslatorAPP futtatásához és fordításához a következő eszközökre van szükség:
 
 1. **Rust eszközkészlet** (1.78 vagy újabb):
 
@@ -183,7 +183,7 @@ Az elkészült futtatható állományok és csomagok a `src-tauri/target/release
 ## Projekt felépítése
 
 ```text
-TranslatorAPP/
+BM-TranslatorAPP/
 ├── package.json               # Projektleíró és npm scriptek (pnpm)
 ├── README.md                  # Angol nyelvű dokumentáció
 ├── README_hu.md               # Magyar nyelvű dokumentáció

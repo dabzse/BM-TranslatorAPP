@@ -1,7 +1,7 @@
 {
     "app": {
-        "name": "TranslatorAPP",
-        "title": "TranslatorAPP — Fordításszerkesztő",
+        "name": "BM::TranslatorAPP",
+        "title": "BM::TranslatorAPP — Fordításszerkesztő",
         "description": "Könnyűsúlyú, keresztplatformos fordításszerkesztő JSON, PO, Markdown, RST, AsciiDoc, INI, RC, RESX és Java Properties fájlokhoz"
     },
     "titlebar": {
@@ -10,12 +10,12 @@
         "returnHome": "Visszatérés a kezdőképernyőre"
     },
     "menu": {
-        "app": "TranslatorAPP",
+        "app": "BM::TranslatorAPP",
         "file": "Fájl",
         "settings": "Beállítások…",
         "appearance": "Megjelenés…",
         "welcome": "Kezdőképernyő",
-        "about": "A TranslatorAPP névjegye…",
+        "about": "A BM::TranslatorAPP névjegye…",
         "open": "Megnyitás…",
         "save": "Mentés",
         "saveAs": "Mentés másként…",
@@ -139,7 +139,7 @@
         "targetNewNotice": "Ez az új célfájl a mentéskor jön létre a mappában."
     },
     "about": {
-        "title": "A TranslatorAPP névjegye",
+        "title": "A BM::TranslatorAPP névjegye",
         "version": "{version} verzió",
         "description": "Könnyűsúlyú, modern asztali fordításszerkesztő Tauri és modern webes technológiák segítségével.",
         "supportedFormats": "Támogatott fájlformátumok",
@@ -175,7 +175,7 @@
         "languageAria": "Kezelőfelület nyelvének kiválasztása"
     },
     "welcome": {
-        "title": "Üdvözli a TranslatorAPP",
+        "title": "Üdvözli a BM::TranslatorAPP",
         "subtitle": "Könnyűsúlyú, modern keresztplatformos fordításszerkesztő",
         "openFile": "Fordítási fájl megnyitása",
         "dropHint": "vagy húzzon ide egy fájlt bárhová"

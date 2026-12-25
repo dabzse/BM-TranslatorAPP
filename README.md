@@ -1,8 +1,8 @@
-# TranslatorAPP — Translation Editor
+# BM::TranslatorAPP — Translation Editor
 
 [English](README.md) • [Magyar](README_hu.md)
 
-TranslatorAPP is a lightweight, cross-platform translation editor built with **Tauri v2**, **Rust**, and **Vanilla HTML/CSS/JavaScript**. It is designed for software developers, technical writers, and localizers who need a fast, distraction-free environment to translate software keys, documentation, and gettext catalogs.
+BM::TranslatorApp is a lightweight, cross-platform translation editor built with **Tauri v2**, **Rust**, and **Vanilla HTML/CSS/JavaScript**. It is designed for software developers, technical writers, and localizers who need a fast, distraction-free environment to translate software keys, documentation, and gettext catalogs.
 
 ---
 
@@ -58,14 +58,14 @@ TranslatorAPP is a lightweight, cross-platform translation editor built with **T
 
 ## Standalone Gettext (`.po`, `.mo`, `.pot`) Without Poedit or External Tools
 
-TranslatorAPP ships with a **built-in, pure-Rust binary gettext compiler and decompiler** (`MoCompiler`), meaning **neither Poedit nor external GNU `gettext` CLI utilities** (`msgfmt`, `msgunfmt`, `msginit`, `msgmerge`) need to be installed:
+BM::TranslatorApp ships with a **built-in, pure-Rust binary gettext compiler and decompiler** (`MoCompiler`), meaning **neither Poedit nor external GNU `gettext` CLI utilities** (`msgfmt`, `msgunfmt`, `msginit`, `msgmerge`) need to be installed:
 
 1. **`.po → .mo` (Binary Compilation)**:
    - Saving a `.po` file (`Ctrl+S`) automatically compiles the companion `.mo` binary next to it (configurable under *Settings → General*), or you can compile on demand via **File → Compile to .mo…**.
    - Preserves header metadata, message contexts (`msgctxt`), and plural forms (`msgid_plural` / `msgstr[0..N]`).
 2. **`.mo → .po` (Binary Decompilation)**:
    - Open any standard little-endian or big-endian `.mo` binary directly (`Ctrl+O` or drag & drop).
-   - TranslatorAPP decompiles the binary catalog in memory (recovering headers, `msgctxt`, singular, and plural strings) and automatically targets a `.po` output path so you can edit and save it back as a standard `.po` file.
+   - BM::TranslatorApp decompiles the binary catalog in memory (recovering headers, `msgctxt`, singular, and plural strings) and automatically targets a `.po` output path so you can edit and save it back as a standard `.po` file.
 3. **`.pot → .po` (Template Initialization & Merging)**:
    - **Create `.po` from `.pot`**: Opening a `.pot` template keeps the source template read-only/protected, automatically derives the target `<lang>.po` file (e.g. `hu.po`, renameable from the toolbar), and populates standard PO headers (`Last-Translator`, `Language-Team`, `Language`, `PO-Revision-Date`, `X-Generator`) upon save.
    - **Update existing `.po` from `.pot`**: Use **File → Update from POT…** to merge new or changed template keys into an existing translation without `msgmerge`.
@@ -74,7 +74,7 @@ TranslatorAPP ships with a **built-in, pure-Rust binary gettext compiler and dec
 
 ## Prerequisites
 
-Before running or building TranslatorAPP, ensure you have the following installed:
+Before running or building BM::TranslatorAPP, ensure you have the following installed:
 
 1. **Rust Toolchain** (1.78+):
 
@@ -183,7 +183,7 @@ The output artifacts will be placed in `src-tauri/target/release/bundle/`.
 ## Project structure
 
 ```text
-TranslatorAPP/
+BM-TranslatorAPP/
 ├── package.json               # Project manifest & npm scripts (pnpm)
 ├── README.md                  # Project documentation
 ├── app-icon.png               # High-res base icon

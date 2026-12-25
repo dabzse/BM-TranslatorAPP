@@ -79,15 +79,15 @@ jobs:
         run: |
           pnpm tauri build --bundles deb,rpm,appimage
           VERSION="${{ steps.meta.outputs.version }}"
-          STAGE_DIR="dist-stage/TranslatorAPP-Linux-${VERSION}"
+          STAGE_DIR="dist-stage/BM-TranslatorAPP-Linux-${VERSION}"
           mkdir -p "${STAGE_DIR}"
-          cp src-tauri/target/release/TranslatorAPP "${STAGE_DIR}/"
-          chmod +x "${STAGE_DIR}/TranslatorAPP"
+          cp src-tauri/target/release/BM-TranslatorAPP "${STAGE_DIR}/"
+          chmod +x "${STAGE_DIR}/BM-TranslatorAPP"
           cp README.md README_hu.md CHANGELOG.md "${STAGE_DIR}/"
           mkdir -p "${STAGE_DIR}/dictionaries" "${STAGE_DIR}/locales"
           cp src/locales/en.json "${STAGE_DIR}/locales/en.template.json"
           mkdir -p release-assets
-          tar -C dist-stage -cJf "release-assets/TranslatorAPP-Linux-${VERSION}.tar.xz" "TranslatorAPP-Linux-${VERSION}"
+          tar -C dist-stage -cJf "release-assets/BM-TranslatorAPP-Linux-${VERSION}.tar.xz" "BM-TranslatorAPP-Linux-${VERSION}"
           find src-tauri/target/release/bundle -type f \( -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" \) -exec cp {} release-assets/ \;
 
       - name: Build Tauri application (Windows)
@@ -96,13 +96,13 @@ jobs:
         run: |
           pnpm tauri build
           VERSION="${{ steps.meta.outputs.version }}"
-          STAGE_DIR="dist-stage/TranslatorAPP-Windows-${VERSION}"
+          STAGE_DIR="dist-stage/BM-TranslatorAPP-Windows-${VERSION}"
           mkdir -p "${STAGE_DIR}" release-assets
-          cp src-tauri/target/release/TranslatorAPP.exe "${STAGE_DIR}/"
+          cp src-tauri/target/release/BM-TranslatorAPP.exe "${STAGE_DIR}/"
           cp README.md README_hu.md CHANGELOG.md "${STAGE_DIR}/"
           mkdir -p "${STAGE_DIR}/dictionaries" "${STAGE_DIR}/locales"
           cp src/locales/en.json "${STAGE_DIR}/locales/en.template.json"
-          powershell -NoProfile -Command "Compress-Archive -Path '${STAGE_DIR}/*' -DestinationPath 'release-assets/TranslatorAPP-Windows-${VERSION}.zip' -Force"
+          powershell -NoProfile -Command "Compress-Archive -Path '${STAGE_DIR}/*' -DestinationPath 'release-assets/BM-TranslatorAPP-Windows-${VERSION}.zip' -Force"
           find src-tauri/target/release/bundle -type f \( -name "*.exe" -o -name "*.msi" \) -exec cp {} release-assets/ \;
 
       - name: Build Tauri application (macOS)
@@ -112,15 +112,15 @@ jobs:
           pnpm tauri build
           VERSION="${{ steps.meta.outputs.version }}"
           mkdir -p release-assets
-          find src-tauri/target/release/bundle/dmg -type f -name "*.dmg" -exec cp {} "release-assets/TranslatorAPP-macOS-${VERSION}.dmg" \;
-          if [ -d "src-tauri/target/release/bundle/macos/TranslatorAPP.app" ]; then
-              tar -C src-tauri/target/release/bundle/macos -cJf "release-assets/TranslatorAPP-macOS-${VERSION}.tar.xz" TranslatorAPP.app
+          find src-tauri/target/release/bundle/dmg -type f -name "*.dmg" -exec cp {} "release-assets/BM-TranslatorAPP-macOS-${VERSION}.dmg" \;
+          if [ -d "src-tauri/target/release/bundle/macos/BM-TranslatorAPP.app" ]; then
+              tar -C src-tauri/target/release/bundle/macos -cJf "release-assets/BM-TranslatorAPP-macOS-${VERSION}.tar.xz" BM-TranslatorAPP.app
           fi
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: TranslatorAPP-${{ matrix.platform }}-${{ steps.meta.outputs.version }}
+          name: BM-TranslatorAPP-${{ matrix.platform }}-${{ steps.meta.outputs.version }}
           path: release-assets/*
 
   release:

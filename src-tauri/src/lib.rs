@@ -289,7 +289,7 @@ fn apply_po_metadata_from_settings(file: &mut TranslationFile, app: &tauri::AppH
     file.metadata.insert("PO-Revision-Date".to_string(), format!(" {}", rev_date));
     file.metadata.insert(
         "X-Generator".to_string(),
-        format!(" TranslatorAPP {}", env!("CARGO_PKG_VERSION")),
+        format!(" BM::TranslatorAPP {}", env!("CARGO_PKG_VERSION")),
     );
 }
 
@@ -1451,10 +1451,13 @@ fn remove_linux_desktop_icon() {
 
         for p in [
             icon128_dir.join("net.dabzse.translatorapp.png"),
+            icon128_dir.join("BM-TranslatorAPP.png"),
             icon128_dir.join("TranslatorAPP.png"),
             icon512_dir.join("net.dabzse.translatorapp.png"),
+            icon512_dir.join("BM-TranslatorAPP.png"),
             icon512_dir.join("TranslatorAPP.png"),
             apps_dir.join("net.dabzse.translatorapp.desktop"),
+            apps_dir.join("BM-TranslatorAPP.desktop"),
             apps_dir.join("TranslatorAPP.desktop"),
         ] {
             if p.exists() {
@@ -1489,7 +1492,7 @@ fn ensure_linux_desktop_icon() {
             .map(|p| format!("Exec=\"{}\"\n", p.to_string_lossy()))
             .unwrap_or_default();
         let desktop_entry = format!(
-            "[Desktop Entry]\nName=TranslatorAPP\nComment=Translation Editor\n{}Icon=net.dabzse.translatorapp\nTerminal=false\nType=Application\nStartupWMClass=TranslatorAPP\nCategories=Development;Translation;\n",
+            "[Desktop Entry]\nName=BM::TranslatorAPP\nComment=Translation Editor\n{}Icon=net.dabzse.translatorapp\nTerminal=false\nType=Application\nStartupWMClass=BM-TranslatorAPP\nCategories=Development;Translation;\n",
             exec_line
         );
         let _ = std::fs::write(apps_dir.join("net.dabzse.translatorapp.desktop"), desktop_entry);
@@ -1695,7 +1698,7 @@ pub fn run() {
             query_local_tm,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running TranslatorAPP");
+        .expect("error while running BM::TranslatorAPP");
 }
 #[cfg(test)]
 mod tests {

@@ -1,5 +1,5 @@
 /**
- * TranslatorAPP — Internationalization (i18n) Module
+ * BM::TranslatorAPP — Internationalization (i18n) Module
  *
  * Provides multi-language UI support with runtime switching between:
  * - en (English)
@@ -36,8 +36,8 @@ export const SUPPORTED_LANGUAGES = [
  */
 const enDictionary = {
     app: {
-        name: "TranslatorAPP",
-        title: "TranslatorAPP — Translation Editor",
+        name: "BM::TranslatorAPP",
+        title: "BM::TranslatorAPP — Translation Editor",
         description: "Lightweight, cross-platform translation editor supporting JSON, PO, Markdown, RST, AsciiDoc, INI, RC, and RESX files",
     },
     titlebar: {
@@ -46,12 +46,12 @@ const enDictionary = {
         returnHome: "Return to Start Screen",
     },
     menu: {
-        app: "TranslatorAPP",
+        app: "BM::TranslatorAPP",
         file: "File",
         settings: "Settings…",
         appearance: "Appearance…",
         welcome: "Welcome Screen",
-        about: "About TranslatorAPP…",
+        about: "About BM::TranslatorAPP…",
         open: "Open…",
         save: "Save",
         saveAs: "Save As…",
@@ -114,7 +114,7 @@ const enDictionary = {
         cancel: "Cancel",
     },
     about: {
-        title: "About TranslatorAPP",
+        title: "About BM::TranslatorAPP",
         version: "Version {version}",
         description: "A modern, lightweight desktop translation editor built with Tauri and modern web standards.",
         supportedFormats: "Supported Formats",
@@ -150,7 +150,7 @@ const enDictionary = {
         languageAria: "Select interface language",
     },
     welcome: {
-        title: "Welcome to TranslatorAPP",
+        title: "Welcome to BM::TranslatorAPP",
         subtitle: "Lightweight, cross-platform translation editor",
         openFile: "Open Translation File",
         dropHint: "or drop a file anywhere",
@@ -304,8 +304,8 @@ const enDictionary = {
  */
 const huDictionary = {
     app: {
-        name: "TranslatorAPP",
-        title: "TranslatorAPP — Fordításszerkesztő",
+        name: "BM::TranslatorAPP",
+        title: "BM::TranslatorAPP — Fordításszerkesztő",
         description: "Könnyűsúlyú, keresztplatformos fordításszerkesztő JSON, PO, Markdown, RST, AsciiDoc, INI, RC és RESX fájlokhoz",
     },
     titlebar: {
@@ -314,12 +314,12 @@ const huDictionary = {
         returnHome: "Visszatérés a kezdőképernyőre",
     },
     menu: {
-        app: "TranslatorAPP",
+        app: "BM::TranslatorAPP",
         file: "Fájl",
         settings: "Beállítások…",
         appearance: "Megjelenés…",
         welcome: "Kezdőképernyő",
-        about: "A TranslatorAPP névjegye…",
+        about: "A BM::TranslatorAPP névjegye…",
         open: "Megnyitás…",
         save: "Mentés",
         saveAs: "Mentés másként…",
@@ -382,7 +382,7 @@ const huDictionary = {
         cancel: "Mégse",
     },
     about: {
-        title: "A TranslatorAPP névjegye",
+        title: "A BM::TranslatorAPP névjegye",
         version: "{version} verzió",
         description: "Könnyűsúlyú, modern asztali fordításszerkesztő Tauri és modern webes technológiák segítségével.",
         supportedFormats: "Támogatott fájlformátumok",
@@ -418,7 +418,7 @@ const huDictionary = {
         languageAria: "Kezelőfelület nyelvének kiválasztása",
     },
     welcome: {
-        title: "Üdvözli a TranslatorAPP",
+        title: "Üdvözli a BM::TranslatorAPP",
         subtitle: "Könnyűsúlyú, keresztplatformos fordításszerkesztő",
         openFile: "Fordítási fájl megnyitása",
         dropHint: "vagy húzzon ide egy fájlt bárhová",
