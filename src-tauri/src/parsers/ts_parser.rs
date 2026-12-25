@@ -51,8 +51,11 @@ impl TsParser {
     }
 
     fn strip_type_attr(attrs: &str) -> String {
-        let re = Regex::new(r#"(?i)\s*\btype\s*=\s*["'][^"']*["']"#).unwrap();
-        re.replace_all(attrs, "").to_string()
+        if let Ok(re) = Regex::new(r#"(?i)\s*\btype\s*=\s*["'][^"']*["']"#) {
+            re.replace_all(attrs, "").to_string()
+        } else {
+            attrs.to_string()
+        }
     }
 
     fn set_type_attr(attrs: &str, new_type: Option<&str>) -> String {
@@ -337,27 +340,30 @@ impl TranslationParser for TsParser {
                     entry_idx += 1;
 
                     if let Some(t_cap) = trans_re.captures(msg_str) {
-                        let t_match = t_cap.get(0).unwrap();
-                        let attrs = t_cap
-                            .get(2)
-                            .or_else(|| t_cap.get(3))
-                            .map(|m| m.as_str())
-                            .unwrap_or("");
+                        if let Some(t_match) = t_cap.get(0) {
+                            let attrs = t_cap
+                                .get(2)
+                                .or_else(|| t_cap.get(3))
+                                .map(|m| m.as_str())
+                                .unwrap_or("");
 
-                        // Determine indentation before <translation>
-                        let before = &msg_str[..t_match.start()];
-                        let indent = before
-                            .rsplit('\n')
-                            .next()
-                            .unwrap_or("        ")
-                            .chars()
-                            .take_while(|c| c.is_whitespace())
-                            .collect::<String>();
+                            // Determine indentation before <translation>
+                            let before = &msg_str[..t_match.start()];
+                            let indent = before
+                                .rsplit('\n')
+                                .next()
+                                .unwrap_or("        ")
+                                .chars()
+                                .take_while(|c| c.is_whitespace())
+                                .collect::<String>();
 
-                        let replacement = Self::format_translation_tag(attrs, entry, &indent);
-                        out.push_str(before);
-                        out.push_str(&replacement);
-                        out.push_str(&msg_str[t_match.end()..]);
+                            let replacement = Self::format_translation_tag(attrs, entry, &indent);
+                            out.push_str(before);
+                            out.push_str(&replacement);
+                            out.push_str(&msg_str[t_match.end()..]);
+                        } else {
+                            out.push_str(msg_str);
+                        }
                     } else {
                         out.push_str(msg_str);
                     }

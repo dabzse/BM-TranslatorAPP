@@ -1364,6 +1364,23 @@ fn get_available_locales(app: tauri::AppHandle) -> Result<Vec<LocaleInfo>, Strin
     Ok(locales)
 }
 
+fn validate_locale_json(content: &str, path: &std::path::Path) -> Result<String, String> {
+    let parsed: serde_json::Value = serde_json::from_str(content).map_err(|e| {
+        format!(
+            "Invalid locale JSON in {}: {}",
+            path.to_string_lossy(),
+            e
+        )
+    })?;
+    if !parsed.is_object() {
+        return Err(format!(
+            "Invalid locale JSON in {}: root must be a JSON object",
+            path.to_string_lossy()
+        ));
+    }
+    Ok(content.to_string())
+}
+
 /// Load the JSON dictionary for a given locale code.
 #[tauri::command]
 fn load_locale_json(code: String, app: tauri::AppHandle) -> Result<String, String> {
@@ -1371,18 +1388,18 @@ fn load_locale_json(code: String, app: tauri::AppHandle) -> Result<String, Strin
     let app_dir = get_app_data_dir(&app);
     let portable_path = app_dir.join("locales").join(format!("{}.json", code));
     if portable_path.exists() {
-        if let Ok(content) = std::fs::read_to_string(&portable_path) {
-            return Ok(content);
-        }
+        let content = std::fs::read_to_string(&portable_path)
+            .map_err(|e| format!("Failed to read {}: {}", portable_path.to_string_lossy(), e))?;
+        return validate_locale_json(&content, &portable_path);
     }
 
     // 2. Check user custom config locales
     if let Ok(config_dir) = app.path().app_config_dir() {
         let custom_path = config_dir.join("locales").join(format!("{}.json", code));
         if custom_path.exists() {
-            if let Ok(content) = std::fs::read_to_string(&custom_path) {
-                return Ok(content);
-            }
+            let content = std::fs::read_to_string(&custom_path)
+                .map_err(|e| format!("Failed to read {}: {}", custom_path.to_string_lossy(), e))?;
+            return validate_locale_json(&content, &custom_path);
         }
     }
 
@@ -1692,5 +1709,53 @@ mod tests {
     fn test_is_dir_writable() {
         let temp = std::env::temp_dir();
         assert!(super::is_dir_writable(&temp));
+    }
+
+    fn collect_json_keys(val: &serde_json::Value, prefix: &str, out: &mut std::collections::BTreeSet<String>) {
+        if let Some(map) = val.as_object() {
+            for (k, v) in map {
+                let path = if prefix.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{}.{}", prefix, k)
+                };
+                if v.is_object() {
+                    collect_json_keys(v, &path, out);
+                } else {
+                    out.insert(path);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_locale_json_key_parity() {
+        let en: serde_json::Value =
+            serde_json::from_str(include_str!("../../src/locales/en.json")).unwrap();
+        let hu: serde_json::Value =
+            serde_json::from_str(include_str!("../../src/locales/hu.json")).unwrap();
+
+        let mut en_keys = std::collections::BTreeSet::new();
+        let mut hu_keys = std::collections::BTreeSet::new();
+        collect_json_keys(&en, "", &mut en_keys);
+        collect_json_keys(&hu, "", &mut hu_keys);
+
+        let only_en: Vec<_> = en_keys.difference(&hu_keys).cloned().collect();
+        let only_hu: Vec<_> = hu_keys.difference(&en_keys).cloned().collect();
+
+        assert!(
+            only_en.is_empty() && only_hu.is_empty(),
+            "Locale key mismatch! Only in en.json: {:?}, Only in hu.json: {:?}",
+            only_en,
+            only_hu
+        );
+    }
+
+    #[test]
+    fn test_validate_locale_json() {
+        let p = std::path::Path::new("test.json");
+        assert!(super::validate_locale_json(r#"{"a": "b"}"#, p).is_ok());
+        assert!(super::validate_locale_json(r#"[1, 2, 3]"#, p).is_err());
+        assert!(super::validate_locale_json(r#"{invalid"#, p).is_err());
     }
 }
