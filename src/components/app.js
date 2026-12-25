@@ -322,6 +322,9 @@ const state = {
         spellcheck_user_dictionary: [],
         hu_dict_update_mode: "manual",
         hu_dict_update_url: "",
+        local_tm_installed_enabled: false,
+        local_tm_custom_dir_enabled: false,
+        local_tm_custom_dir: "",
     },
 
     /** @type {Record<string, any>} */
@@ -504,6 +507,12 @@ const dom = {
     settingHuDictUpdateUrl: $("setting-hu-dict-update-url"),
     btnHuDictCheckNowSettings: $("btn-hu-dict-check-now-settings"),
     huDictUpdateStatus: $("hu-dict-update-status"),
+    settingTmInstalled: $("setting-tm-installed"),
+    settingTmCustomEnabled: $("setting-tm-custom-enabled"),
+    settingTmCustomDir: $("setting-tm-custom-dir"),
+    btnBrowseTmDir: $("btn-browse-tm-dir"),
+    btnRebuildLocalTm: $("btn-rebuild-local-tm"),
+    localTmStatus: $("local-tm-status"),
 
     // Hungarian external dictionary drawer & toggle
     btnHuDictionary: $("btn-hu-dictionary"),
@@ -1472,6 +1481,62 @@ function updateKnowledgeSuggestions(entry) {
     const topSuggestions = suggestions.slice(0, 6);
     state.currentSuggestions = topSuggestions;
     renderSuggestions(topSuggestions);
+
+    // Query local PO/MO translation memory (installed apps & custom folder) if enabled
+    if (
+        state.settings.local_tm_installed_enabled ||
+        state.settings.local_tm_custom_dir_enabled
+    ) {
+        const tgtLang = getActiveTargetLanguage();
+        void queryAndMergeLocalTm(entry.id, sourceText, tgtLang, suggestions);
+    }
+}
+
+async function queryAndMergeLocalTm(
+    entryId,
+    sourceText,
+    targetLang,
+    baseSuggestions,
+) {
+    try {
+        const tmMatches = await invoke("query_local_tm", {
+            source: sourceText,
+            targetLang,
+            limit: 6,
+        });
+        if (!Array.isArray(tmMatches) || tmMatches.length === 0) return;
+        if (state.selectedEntryId !== entryId) return;
+
+        const merged = [...baseSuggestions];
+        const seen = new Set(merged.map((s) => (s.target || "").trim()));
+
+        for (const m of tmMatches) {
+            const tgt = (m.target || "").trim();
+            if (!tgt || seen.has(tgt)) continue;
+            seen.add(tgt);
+            const icon = m.source_kind === "installed" ? "📦" : "📁";
+            merged.push({
+                type: m.similarity === 100 ? "exact" : "similar",
+                matchPercent: m.similarity,
+                source: m.source,
+                target: tgt,
+                label:
+                    m.similarity === 100
+                        ? t("knowledge.exactMatch")
+                        : t("knowledge.similarMatch", {
+                              percent: m.similarity,
+                          }),
+                origin: `${icon} ${m.origin}`,
+            });
+        }
+
+        merged.sort((a, b) => b.matchPercent - a.matchPercent);
+        const top = merged.slice(0, 8);
+        state.currentSuggestions = top;
+        renderSuggestions(top);
+    } catch (err) {
+        console.debug("Local TM query failed:", err);
+    }
 }
 
 /**
@@ -1514,6 +1579,7 @@ function renderSuggestions(suggestions) {
                 <span class="suggestion-match-badge ${item.type}">${escapeHtml(item.label)}</span>
                 ${shortcutHint ? `<span class="suggestion-shortcut">${shortcutHint}</span>` : ""}
             </div>
+            ${item.origin ? `<div class="suggestion-origin">${escapeHtml(item.origin)}</div>` : ""}
             <div class="suggestion-source">${escapeHtml(truncate(item.source, 60))}</div>
             <div class="suggestion-target">${escapeHtml(item.target)}</div>
             <button class="suggestion-action-btn" type="button">
@@ -2686,6 +2752,23 @@ async function openSettingsModal() {
         dom.huDictUpdateStatus.textContent = "";
         dom.huDictUpdateStatus.classList.add("hidden");
     }
+    if (dom.settingTmInstalled) {
+        dom.settingTmInstalled.checked = Boolean(
+            state.settings.local_tm_installed_enabled,
+        );
+    }
+    if (dom.settingTmCustomEnabled) {
+        dom.settingTmCustomEnabled.checked = Boolean(
+            state.settings.local_tm_custom_dir_enabled,
+        );
+    }
+    if (dom.settingTmCustomDir) {
+        dom.settingTmCustomDir.value =
+            state.settings.local_tm_custom_dir || "";
+    }
+    if (dom.localTmStatus) {
+        dom.localTmStatus.textContent = "";
+    }
     populateSettingsProfile();
     populateSettingsAi();
     populateSettingsOffline();
@@ -2899,6 +2982,15 @@ async function saveSettingsFromModal(keepOpen = false) {
         hu_dict_update_url: dom.settingHuDictUpdateUrl
             ? dom.settingHuDictUpdateUrl.value.trim()
             : state.settings.hu_dict_update_url || "",
+        local_tm_installed_enabled: dom.settingTmInstalled
+            ? dom.settingTmInstalled.checked
+            : Boolean(state.settings.local_tm_installed_enabled),
+        local_tm_custom_dir_enabled: dom.settingTmCustomEnabled
+            ? dom.settingTmCustomEnabled.checked
+            : Boolean(state.settings.local_tm_custom_dir_enabled),
+        local_tm_custom_dir: dom.settingTmCustomDir
+            ? dom.settingTmCustomDir.value.trim()
+            : state.settings.local_tm_custom_dir || "",
         translator_name: dom.settingTranslatorName?.value.trim() || "",
         translator_email: dom.settingTranslatorEmail?.value.trim() || "",
         translator_organization: dom.settingTranslatorOrg?.value.trim() || "",
@@ -5275,5 +5367,60 @@ function initHuDictionaryEvents() {
     dom.btnHuDictCheckNowSettings?.addEventListener("click", () => {
         const url = dom.settingHuDictUpdateUrl?.value?.trim() || "";
         void checkHuDictionaryUpdates(url, dom.huDictUpdateStatus, false);
+    });
+
+    dom.btnBrowseTmDir?.addEventListener("click", async () => {
+        try {
+            const selected = await openDialog({
+                directory: true,
+                multiple: false,
+            });
+            if (selected && typeof selected === "string" && dom.settingTmCustomDir) {
+                dom.settingTmCustomDir.value = selected;
+            }
+        } catch (err) {
+            console.error("Failed to browse TM folder:", err);
+        }
+    });
+
+    dom.btnRebuildLocalTm?.addEventListener("click", async () => {
+        if (dom.localTmStatus) {
+            dom.localTmStatus.textContent = t("assistance.indexing");
+        }
+        try {
+            // Persist current assistance toggles first so rebuild reads latest settings
+            const updatedSettings = {
+                ...state.settings,
+                local_tm_installed_enabled: dom.settingTmInstalled
+                    ? dom.settingTmInstalled.checked
+                    : Boolean(state.settings.local_tm_installed_enabled),
+                local_tm_custom_dir_enabled: dom.settingTmCustomEnabled
+                    ? dom.settingTmCustomEnabled.checked
+                    : Boolean(state.settings.local_tm_custom_dir_enabled),
+                local_tm_custom_dir: dom.settingTmCustomDir
+                    ? dom.settingTmCustomDir.value.trim()
+                    : state.settings.local_tm_custom_dir || "",
+            };
+            await invoke("save_app_settings", { settings: updatedSettings });
+            state.settings = updatedSettings;
+
+            const stats = await invoke("rebuild_local_tm", {
+                targetLang: getActiveTargetLanguage(),
+            });
+            if (dom.localTmStatus) {
+                dom.localTmStatus.textContent = t("assistance.indexStats", {
+                    files: stats.file_count,
+                    entries: stats.entry_count,
+                });
+            }
+            const activeEntry = state.allEntries.find(
+                (e) => e.id === state.selectedEntryId,
+            );
+            if (activeEntry) updateKnowledgeSuggestions(activeEntry);
+        } catch (err) {
+            if (dom.localTmStatus) {
+                dom.localTmStatus.textContent = String(err);
+            }
+        }
     });
 }

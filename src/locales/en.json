@@ -79,6 +79,7 @@
         "fontSize": "Font Size",
         "fontFamily": "Font Family",
         "spellcheck": "Spell-checker",
+        "assistance": "Translation Assistance",
         "spellcheckEnabled": "Enable spell-checker",
         "spellcheckEngine": "Spell-check engine",
         "spellcheckEngineHelp": "Choose between system dictionaries (Hunspell, Aspell), cloud API (LanguageTool), or built-in browser engine",
@@ -287,5 +288,16 @@
         "updateUrlHelp": "Optional remote CSV/TSV URL. Downloaded file is saved as openscope-dict-eng-hun.csv in the dictionaries folder.",
         "missingUpdateUrl": "Please enter a dictionary update URL first.",
         "checkingUpdates": "Checking for dictionary updates…"
+    },
+    "assistance": {
+        "installedAppsLabel": "Installed Applications (Linux PO/MO)",
+        "installedAppsHelp": "Reads .mo and .po files from system locale folders (e.g. /usr/share/locale/<lang>/LC_MESSAGES) for the active target language.",
+        "customDirLabel": "Custom Folder (PO/MO)",
+        "customDirHelp": "Recursively scans a selected folder (e.g. WORK_DIR/translations with per-project subfolders) for .po and .mo files matching the active target language.",
+        "customDirPlaceholder": "/path/to/translations",
+        "customDirImportantTip": "💡 Tip: If you definitely and always want to use specific applications' translations, copy their .po/.mo files into this folder and enable this option.",
+        "rebuildIndex": "Rebuild Local TM Index",
+        "indexing": "Indexing PO/MO files…",
+        "indexStats": "{files} files, {entries} entries indexed"
     }
 }

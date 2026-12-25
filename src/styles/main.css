@@ -3784,3 +3784,13 @@ dialog.modal-overlay.hidden {
     color: #ef4444;
     font-weight: 700;
 }
+
+.suggestion-origin {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    margin: 2px 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

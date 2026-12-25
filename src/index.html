@@ -853,6 +853,7 @@
                 <div class="settings-tabs" role="tablist" aria-label="Settings categories">
                     <button type="button" class="settings-tab-btn active" data-tab="general" role="tab" aria-selected="true" data-i18n="settings.general">General</button>
                     <button type="button" class="settings-tab-btn" data-tab="spellcheck" role="tab" aria-selected="false" data-i18n="settings.spellcheck">Spell-checker</button>
+                    <button type="button" class="settings-tab-btn" data-tab="assistance" role="tab" aria-selected="false" data-i18n="settings.assistance">Translation Assistance</button>
                     <button type="button" class="settings-tab-btn" data-tab="profile" role="tab" aria-selected="false" data-i18n="settings.profile">Translator Profile</button>
                     <button type="button" class="settings-tab-btn" data-tab="ai" role="tab" aria-selected="false" data-i18n="settings.ai">AI Provider</button>
                     <button type="button" class="settings-tab-btn" data-tab="offline" role="tab" aria-selected="false" data-i18n="settings.offlineModels">Offline Model</button>
@@ -925,24 +926,6 @@
                             <p class="form-help" data-i18n="settings.compileMoOnSaveHelp">Creates binary .mo Gettext catalog automatically next to .po upon save</p>
                         </div>
                         <div class="form-group">
-                            <label for="setting-hu-dict-update-mode" class="form-label" data-i18n="huDict.updateSettingsTitle">Hungarian Dictionary Updates</label>
-                            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
-                                <select id="setting-hu-dict-update-mode" class="form-select" style="max-width: 240px;">
-                                    <option value="manual" data-i18n="huDict.updateModeManual">Manual</option>
-                                    <option value="auto" data-i18n="huDict.updateModeAuto">Automatic (on startup)</option>
-                                </select>
-                                <button type="button" id="btn-hu-dict-check-now-settings" class="btn-secondary" style="font-size: 12px; padding: 6px 12px;" data-i18n="huDict.checkUpdatesNow">Check for Updates Now</button>
-                            </div>
-                            <input
-                                type="url"
-                                id="setting-hu-dict-update-url"
-                                class="form-input"
-                                placeholder="https://.../openscope-dict-eng-hun.csv"
-                            />
-                            <p class="form-help" data-i18n="huDict.updateUrlHelp">Optional remote CSV/TSV URL. Downloaded file is saved as openscope-dict-eng-hun.csv in the dictionaries folder.</p>
-                            <div id="hu-dict-update-status" class="form-help hidden"></div>
-                        </div>
-                        <div class="form-group">
                             <label for="setting-recent-max" class="form-label" data-i18n="settings.recentFilesMax">Recent Files History Count</label>
                             <p class="form-help" data-i18n="settings.recentFilesMaxHelp">Number of recent files to store (0 = disabled, max = 32, default = 10)</p>
                             <div style="display: flex; align-items: center; gap: 10px;">
@@ -970,6 +953,64 @@
                                 <div class="bound-field"><label for="bound-y1">y1 (Bottom)</label><input type="number" id="bound-y1" /></div>
                             </div>
                             <button type="button" id="btn-capture-bounds" class="btn-secondary" style="margin-top: 10px;" data-i18n="settings.captureBounds">Capture Current Window</button>
+                        </div>
+                    </div>
+
+                    <!-- Translation Assistance Tab -->
+                    <div class="settings-tab-pane" id="tab-pane-assistance" role="tabpanel">
+                        <div class="form-group">
+                            <label class="form-checkbox-label">
+                                <input type="checkbox" id="setting-tm-installed" class="form-checkbox" />
+                                <span data-i18n="assistance.installedAppsLabel">Installed Applications (Linux PO/MO)</span>
+                            </label>
+                            <p class="form-help" data-i18n="assistance.installedAppsHelp">Reads .mo and .po files from system locale folders (e.g. /usr/share/locale/&lt;lang&gt;/LC_MESSAGES) for the active target language.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-checkbox-label">
+                                <input type="checkbox" id="setting-tm-custom-enabled" class="form-checkbox" />
+                                <span data-i18n="assistance.customDirLabel">Custom Folder (PO/MO)</span>
+                            </label>
+                            <p class="form-help" data-i18n="assistance.customDirHelp">Recursively scans a selected folder (e.g. WORK_DIR/translations with per-project subfolders) for .po and .mo files matching the active target language.</p>
+                            <div style="display: flex; gap: 8px; align-items: center; margin-top: 6px;">
+                                <input
+                                    type="text"
+                                    id="setting-tm-custom-dir"
+                                    class="form-input"
+                                    placeholder="/path/to/translations"
+                                    data-i18n-placeholder="assistance.customDirPlaceholder"
+                                />
+                                <button type="button" id="btn-browse-tm-dir" class="btn-secondary" style="white-space: nowrap;" data-i18n="actions.browse">Browse</button>
+                            </div>
+                            <p class="settings-info-box" style="margin-top: 8px;" data-i18n="assistance.customDirImportantTip">💡 Tip: If you definitely and always want to use specific applications' translations, copy their .po/.mo files into this folder and enable this option.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <button type="button" id="btn-rebuild-local-tm" class="btn-secondary" data-i18n="assistance.rebuildIndex">Rebuild Local TM Index</button>
+                                <span id="local-tm-status" class="form-help"></span>
+                            </div>
+                        </div>
+
+                        <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0;" />
+
+                        <div class="form-group">
+                            <label for="setting-hu-dict-update-mode" class="form-label" data-i18n="huDict.updateSettingsTitle">Hungarian Dictionary Updates</label>
+                            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                                <select id="setting-hu-dict-update-mode" class="form-select" style="max-width: 240px;">
+                                    <option value="manual" data-i18n="huDict.updateModeManual">Manual</option>
+                                    <option value="auto" data-i18n="huDict.updateModeAuto">Automatic (on startup)</option>
+                                </select>
+                                <button type="button" id="btn-hu-dict-check-now-settings" class="btn-secondary" style="font-size: 12px; padding: 6px 12px;" data-i18n="huDict.checkUpdatesNow">Check for Updates Now</button>
+                            </div>
+                            <input
+                                type="url"
+                                id="setting-hu-dict-update-url"
+                                class="form-input"
+                                placeholder="https://.../openscope-dict-eng-hun.csv"
+                            />
+                            <p class="form-help" data-i18n="huDict.updateUrlHelp">Optional remote CSV/TSV URL. Downloaded file is saved as openscope-dict-eng-hun.csv in the dictionaries folder.</p>
+                            <div id="hu-dict-update-status" class="form-help hidden"></div>
                         </div>
                     </div>
 

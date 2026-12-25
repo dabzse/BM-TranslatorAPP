@@ -1,5 +1,6 @@
 pub mod hu_dictionary;
 pub mod integrations;
+pub mod local_tm;
 pub mod models;
 pub mod parsers;
 pub mod spellcheck;
@@ -985,6 +986,67 @@ fn update_hu_dictionary(
 }
 
 #[tauri::command]
+fn rebuild_local_tm(
+    target_lang: String,
+    app: tauri::AppHandle,
+    tm_state: tauri::State<local_tm::LocalTmState>,
+) -> Result<local_tm::LocalTmIndexStats, String> {
+    let settings = get_app_settings(app).unwrap_or_default();
+    let built = local_tm::build_index(
+        &target_lang,
+        settings.local_tm_installed_enabled,
+        settings.local_tm_custom_dir_enabled,
+        &settings.local_tm_custom_dir,
+    );
+    let stats = local_tm::LocalTmIndexStats {
+        target_lang: built.target_lang.clone(),
+        file_count: built.file_count,
+        entry_count: built.entry_count(),
+        installed_enabled: built.installed_enabled,
+        custom_dir_enabled: built.custom_dir_enabled,
+    };
+    let mut guard = tm_state.index.lock().map_err(|e| e.to_string())?;
+    *guard = built;
+    Ok(stats)
+}
+
+#[tauri::command]
+fn query_local_tm(
+    source: String,
+    target_lang: String,
+    limit: Option<usize>,
+    app: tauri::AppHandle,
+    tm_state: tauri::State<local_tm::LocalTmState>,
+) -> Result<Vec<local_tm::LocalTmMatch>, String> {
+    let settings = get_app_settings(app).unwrap_or_default();
+    if !settings.local_tm_installed_enabled && !settings.local_tm_custom_dir_enabled {
+        return Ok(Vec::new());
+    }
+
+    let needs_rebuild = {
+        let guard = tm_state.index.lock().map_err(|e| e.to_string())?;
+        guard.target_lang != target_lang
+            || guard.installed_enabled != settings.local_tm_installed_enabled
+            || guard.custom_dir_enabled != settings.local_tm_custom_dir_enabled
+            || guard.custom_dir != settings.local_tm_custom_dir
+    };
+
+    if needs_rebuild {
+        let built = local_tm::build_index(
+            &target_lang,
+            settings.local_tm_installed_enabled,
+            settings.local_tm_custom_dir_enabled,
+            &settings.local_tm_custom_dir,
+        );
+        let mut guard = tm_state.index.lock().map_err(|e| e.to_string())?;
+        *guard = built;
+    }
+
+    let guard = tm_state.index.lock().map_err(|e| e.to_string())?;
+    Ok(local_tm::query_index(&guard, &source, limit.unwrap_or(6)))
+}
+
+#[tauri::command]
 fn get_supported_extensions() -> Vec<String> {
     vec![
         "json".to_string(),
@@ -1428,6 +1490,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_shell::init())
         .manage(AppState::default())
+        .manage(local_tm::LocalTmState::default())
         .setup(|app| {
             let initial_settings = get_app_settings(app.handle().clone()).unwrap_or_default();
             apply_desktop_integration(initial_settings.portable_mode);
@@ -1556,6 +1619,8 @@ pub fn run() {
             load_hu_dictionary,
             open_hu_dictionary_dir,
             update_hu_dictionary,
+            rebuild_local_tm,
+            query_local_tm,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TranslatorAPP");

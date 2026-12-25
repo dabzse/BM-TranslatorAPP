@@ -87,6 +87,7 @@ const enDictionary = {
         theme: "Theme",
         fontSize: "Font Size",
         spellcheck: "Spell-checker",
+        assistance: "Translation Assistance",
         spellcheckEnabled: "Enable spell-checker",
         spellcheckEngine: "Spell-check engine",
         spellcheckEngineHelp: "Choose between system dictionaries (Hunspell, Aspell), cloud API (LanguageTool), or built-in browser engine",
@@ -281,6 +282,17 @@ const enDictionary = {
         missingUpdateUrl: "Please enter a dictionary update URL first.",
         checkingUpdates: "Checking for dictionary updates…",
     },
+    assistance: {
+        installedAppsLabel: "Installed Applications (Linux PO/MO)",
+        installedAppsHelp: "Reads .mo and .po files from system locale folders (e.g. /usr/share/locale/<lang>/LC_MESSAGES) for the active target language.",
+        customDirLabel: "Custom Folder (PO/MO)",
+        customDirHelp: "Recursively scans a selected folder (e.g. WORK_DIR/translations with per-project subfolders) for .po and .mo files matching the active target language.",
+        customDirPlaceholder: "/path/to/translations",
+        customDirImportantTip: "💡 Tip: If you definitely and always want to use specific applications' translations, copy their .po/.mo files into this folder and enable this option.",
+        rebuildIndex: "Rebuild Local TM Index",
+        indexing: "Indexing PO/MO files…",
+        indexStats: "{files} files, {entries} entries indexed",
+    },
 };
 
 /**
@@ -341,6 +353,7 @@ const huDictionary = {
         theme: "Téma",
         fontSize: "Betűméret",
         spellcheck: "Helyesírás",
+        assistance: "Fordítási segédlet",
         spellcheckEnabled: "Helyesírás-ellenőrzés engedélyezése",
         spellcheckEngine: "Helyesírás-ellenőrző motor",
         spellcheckEngineHelp: "Válasszon a rendszer szótárai (Hunspell, Aspell), felhőalapú API (LanguageTool) vagy a beépített böngészőmotor közül",
@@ -534,6 +547,17 @@ const huDictionary = {
         updateUrlHelp: "Opcionális távoli CSV/TSV URL. A letöltött fájl openscope-dict-eng-hun.csv néven kerül a dictionaries mappába.",
         missingUpdateUrl: "Előbb adj meg egy szótárfrissítési URL-t.",
         checkingUpdates: "Szótárfrissítések keresése…",
+    },
+    assistance: {
+        installedAppsLabel: "Telepített alkalmazások (Linux PO/MO)",
+        installedAppsHelp: "Beolvassa a rendszer locale mappáiban (pl. /usr/share/locale/<nyelv>/LC_MESSAGES) található .mo és .po fájlokat az aktív célnyelvhez.",
+        customDirLabel: "Megadott mappa (PO/MO)",
+        customDirHelp: "Rekurzívan átvizsgálja a kiválasztott mappát (pl. WORK_DIR/translations projektenkénti almappákkal) az aktív célnyelvhez illeszkedő .po és .mo fájlok után.",
+        customDirPlaceholder: "/utvonal/a/translations/mappahoz",
+        customDirImportantTip: "💡 Tipp: Ha néhány alkalmazás nyelvi fordítását mindenképpen és mindig szeretnéd használni, másold a .po/.mo fájljaikat ebbe a mappába, és kapcsold be ezt az opciót.",
+        rebuildIndex: "Helyi TM index újraépítése",
+        indexing: "PO/MO fájlok indexelése…",
+        indexStats: "{files} fájl, {entries} bejegyzés indexelve",
     },
 };
 

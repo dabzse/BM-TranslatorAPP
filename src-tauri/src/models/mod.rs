@@ -356,6 +356,12 @@ pub struct AppSettings {
     pub hu_dict_update_mode: String,
     #[serde(default = "default_empty_str")]
     pub hu_dict_update_url: String,
+    #[serde(default)]
+    pub local_tm_installed_enabled: bool,
+    #[serde(default)]
+    pub local_tm_custom_dir_enabled: bool,
+    #[serde(default = "default_empty_str")]
+    pub local_tm_custom_dir: String,
 }
 
 fn default_empty_str() -> String {
@@ -516,6 +522,9 @@ impl Default for AppSettings {
             spellcheck_user_dictionary: Vec::new(),
             hu_dict_update_mode: "manual".to_string(),
             hu_dict_update_url: String::new(),
+            local_tm_installed_enabled: false,
+            local_tm_custom_dir_enabled: false,
+            local_tm_custom_dir: String::new(),
         }
     }
 }
