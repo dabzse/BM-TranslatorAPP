@@ -187,6 +187,7 @@ TranslatorAPP/
 ├── package.json               # Project manifest & npm scripts (pnpm)
 ├── README.md                  # Project documentation
 ├── app-icon.png               # High-res base icon
+├── dictionaries/              # Optional external CSV/TSV dictionaries (not bundled; place files here)
 ├── src/                       # Frontend application
 │   ├── index.html             # Application shell & layout markup
 │   ├── components/
@@ -210,10 +211,12 @@ TranslatorAPP/
     └── src/
         ├── lib.rs             # Tauri command handlers, settings & state management
         ├── main.rs            # Desktop entrypoint
+        ├── hu_dictionary.rs   # External Hungarian CSV/TSV dictionary loader & updater
+        ├── local_tm.rs        # Local PO/MO translation memory indexer & query engine
         ├── integrations.rs    # Crowdin API v2 & Weblate REST API integration
         ├── spellcheck.rs      # Spellchecking support (Hunspell, Aspell, LanguageTool)
         ├── models/            # Core data structures (TranslationFile, AppSettings, etc.)
-        └── parsers/           # File format parsers (PO/MO, JSON, INI, MD, RST, ASC, RC, RESX, Properties)
+        └── parsers/           # File format parsers (PO/MO, JSON, INI, MD, RST, ASC, RC, RESX, Properties, TS, XML)
 ```
 
 ---

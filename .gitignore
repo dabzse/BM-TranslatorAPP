@@ -5,3 +5,6 @@ src-tauri/gen/
 src-tauri/target/
 src-tauri/.cargo
 .vscode
+
+dictionaries/openscope-dict-eng-hun.csv
+

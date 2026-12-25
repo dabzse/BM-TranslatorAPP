@@ -188,6 +188,7 @@ TranslatorAPP/
 ├── README.md                  # Angol nyelvű dokumentáció
 ├── README_hu.md               # Magyar nyelvű dokumentáció
 ├── app-icon.png               # Nagy felbontású alap ikon
+├── dictionaries/              # Opcionális külső CSV/TSV szótárak (nem beépített; ide másolhatók)
 ├── src/                       # Frontend forráskód
 │   ├── index.html             # Alkalmazás váza és HTML struktúrája
 │   ├── components/
@@ -211,10 +212,12 @@ TranslatorAPP/
     └── src/
         ├── lib.rs             # Tauri parancskezelők, beállítások és állapotkezelés
         ├── main.rs            # Asztali belépési pont
+        ├── hu_dictionary.rs   # Külső magyar CSV/TSV szótár betöltő és frissítő
+        ├── local_tm.rs        # Helyi PO/MO fordítási memória indexelő és kereső
         ├── integrations.rs    # Crowdin API v2 és Weblate REST API integráció
         ├── spellcheck.rs      # Helyesírás-ellenőrzés (Hunspell, Aspell, LanguageTool)
         ├── models/            # Adatmodellek (TranslationFile, AppSettings, stb.)
-        └── parsers/           # Formátum-feldolgozók (PO/MO, JSON, INI, MD, RST, ASC, RC, RESX, Properties)
+        └── parsers/           # Formátum-feldolgozók (PO/MO, JSON, INI, MD, RST, ASC, RC, RESX, Properties, TS, XML)
 ```
 
 ---
