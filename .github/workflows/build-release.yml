@@ -83,7 +83,7 @@ jobs:
           mkdir -p "${STAGE_DIR}"
           cp src-tauri/target/release/TranslatorAPP "${STAGE_DIR}/"
           chmod +x "${STAGE_DIR}/TranslatorAPP"
-          cp README.md README_hu.md "${STAGE_DIR}/"
+          cp README.md README_hu.md CHANGELOG.md "${STAGE_DIR}/"
           mkdir -p "${STAGE_DIR}/dictionaries" "${STAGE_DIR}/locales"
           cp src/locales/en.json "${STAGE_DIR}/locales/en.template.json"
           mkdir -p release-assets
@@ -99,7 +99,7 @@ jobs:
           STAGE_DIR="dist-stage/TranslatorAPP-Windows-${VERSION}"
           mkdir -p "${STAGE_DIR}" release-assets
           cp src-tauri/target/release/TranslatorAPP.exe "${STAGE_DIR}/"
-          cp README.md README_hu.md "${STAGE_DIR}/"
+          cp README.md README_hu.md CHANGELOG.md "${STAGE_DIR}/"
           mkdir -p "${STAGE_DIR}/dictionaries" "${STAGE_DIR}/locales"
           cp src/locales/en.json "${STAGE_DIR}/locales/en.template.json"
           powershell -NoProfile -Command "Compress-Archive -Path '${STAGE_DIR}/*' -DestinationPath 'release-assets/TranslatorAPP-Windows-${VERSION}.zip' -Force"
@@ -128,13 +128,45 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Publish to GitHub Release
+      - name: Extract release notes from CHANGELOG.md
+        id: changelog
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 -c "
+          import re, sys
+          version = '${VERSION}'
+          with open('CHANGELOG.md', 'r', encoding='utf-8') as f:
+              text = f.read()
+          pattern = re.compile(r'^## \[' + re.escape(version) + r'\][^\n]*\n(.*?)(?=^## \[|\Z)', re.M | re.S)
+          m = pattern.search(text)
+          if m and m.group(1).strip():
+              with open('release-notes.md', 'w', encoding='utf-8') as out:
+                  out.write(m.group(1).strip() + '\n')
+              print('has_notes=true')
+          else:
+              print('has_notes=false')
+          " > notes_status.txt
+          cat notes_status.txt >> "$GITHUB_OUTPUT"
+
+      - name: Publish to GitHub Release (with CHANGELOG notes)
+        if: steps.changelog.outputs.has_notes == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          body_path: release-notes.md
+          generate_release_notes: false
+
+      - name: Publish to GitHub Release (auto-generated notes fallback)
+        if: steps.changelog.outputs.has_notes != 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: release-assets/*
